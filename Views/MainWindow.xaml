@@ -20,7 +20,7 @@
         <Style x:Key="KeyBadge" TargetType="Border">
             <Setter Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}"/>
             <Setter Property="CornerRadius" Value="4"/>
-            <Setter Property="Padding" Value="6,1"/>
+            <Setter Property="Padding" Value="6,2"/>
             <Setter Property="Margin" Value="0,0,8,0"/>
             <Setter Property="MinWidth" Value="28"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
@@ -31,6 +31,7 @@
             <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="Foreground" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}"/>
             <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
     </ui:FluentWindow.Resources>
     <Grid>
@@ -40,6 +41,7 @@
         </Grid.RowDefinitions>
 
         <ui:TitleBar Grid.Row="0"
+                     FontSize="16" FontWeight="SemiBold"
                      Title="{Binding Title, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}" />
 
         <ScrollViewer Grid.Row="1" Padding="24,8,24,24" VerticalScrollBarVisibility="Auto">
@@ -103,7 +105,7 @@
 
                             <Grid Grid.Column="0">
                                 <ItemsControl x:Name="PressedButtonsControl" Visibility="Collapsed"
-                                              HorizontalAlignment="Right">
+                                              HorizontalAlignment="Right" VerticalAlignment="Center">
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate>
                                             <WrapPanel Orientation="Horizontal"/>

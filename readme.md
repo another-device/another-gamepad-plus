@@ -65,6 +65,16 @@ In VS Code, `Ctrl+Shift+B` runs the same packaging task.
 
 > Upgrading from the old MSI: uninstall it once manually first, because the Inno Setup installer uses a different product identity.
 
+### Running during development
+
+The app manifest requires administrator rights, so `dotnet run` from a normal terminal fails with error 740 (`ERROR_ELEVATION_REQUIRED`). Use:
+
+```powershell
+.\run.cmd
+```
+
+It builds the Debug configuration and launches the executable elevated (UAC prompt). Alternatively, start your terminal/IDE as administrator and use `dotnet run` directly.
+
 ## Project Structure
 
 The repository includes the following key directories and files for development and deployment:
