@@ -7,7 +7,7 @@
         xmlns:loc="clr-namespace:AnotherGamepadPlus.Helpers"
         xmlns:local="clr-namespace:AnotherGamepadPlus"
         mc:Ignorable="d"
-        Title="Another-Gamepad-Plus"
+        Title="Another Gamepad Plus"
         Width="680" MinWidth="680" MinHeight="420"
         SizeToContent="Height"
         WindowStartupLocation="CenterScreen"
@@ -33,6 +33,14 @@
             <Setter Property="HorizontalAlignment" Value="Center"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
+        <Style x:Key="StatusPill" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource ControlFillColorSecondaryBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="10,4"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
     </ui:FluentWindow.Resources>
     <Grid>
         <Grid.RowDefinitions>
@@ -40,10 +48,35 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <ui:TitleBar Grid.Row="0"
-                     FontSize="16" FontWeight="SemiBold"
-                     ShowMaximize="False" CanMaximize="False"
-                     Title="{Binding Title, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}" />
+        <ui:TitleBar Grid.Row="0" Height="48"
+                     ShowMaximize="False" CanMaximize="False">
+            <ui:TitleBar.Header>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                    <Border Width="26" Height="26" CornerRadius="6" Margin="0,0,10,0"
+                            Background="{DynamicResource ControlFillColorSecondaryBrush}"
+                            BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                            BorderThickness="1">
+                        <Image Source="/Resources/agp.ico" Width="18" Height="18"
+                               RenderOptions.BitmapScalingMode="HighQuality"/>
+                    </Border>
+                    <TextBlock VerticalAlignment="Center"
+                               FontFamily="Segoe UI Variable Display, Segoe UI"
+                               FontSize="13" FontWeight="SemiBold">
+                        <Run Text="Another Gamepad "/><Run Text="Plus" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"/>
+                    </TextBlock>
+                    <Border Margin="8,0,0,0" Padding="6,1,6,2" CornerRadius="4"
+                            VerticalAlignment="Center"
+                            Background="{DynamicResource ControlFillColorSecondaryBrush}"
+                            BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                            BorderThickness="1">
+                        <TextBlock x:Name="VersionLabel" Text="v1.0.0"
+                                   FontFamily="Consolas, Cascadia Mono, monospace"
+                                   FontSize="10.5"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                    </Border>
+                </StackPanel>
+            </ui:TitleBar.Header>
+        </ui:TitleBar>
 
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
@@ -83,8 +116,46 @@
             <Grid>
                 <StackPanel x:Name="MainPage">
 
-                <TextBlock Text="{loc:Loc navHome}" FontSize="18" FontWeight="SemiBold"
-                           Margin="0,0,0,12"/>
+                <Grid Margin="0,0,0,16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock FontFamily="Segoe UI Variable Display, Segoe UI"
+                                   FontSize="26" FontWeight="SemiBold">
+                            <Run Text="Another Gamepad "/><Run Text="Plus" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"/>
+                        </TextBlock>
+                        <TextBlock Text="{loc:Loc appTagline}" Margin="0,4,0,0"
+                                   FontSize="12.5" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal"
+                                VerticalAlignment="Center" Margin="16,0,0,0">
+                        <Border Style="{StaticResource StatusPill}">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="7" Height="7" Margin="0,0,6,0" VerticalAlignment="Center"
+                                         Fill="{Binding Foreground, ElementName=ControllerStatusLabel}"/>
+                                <TextBlock x:Name="ControllerStatusLabel"
+                                           Text="{loc:Loc statusUnconnected}"
+                                           FontSize="12" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource SystemFillColorCriticalBrush}"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource StatusPill}" Margin="8,0,0,0">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="7" Height="7" Margin="0,0,6,0" VerticalAlignment="Center"
+                                         Fill="{Binding Foreground, ElementName=PausedStatusLabel}"/>
+                                <TextBlock x:Name="PausedStatusLabel"
+                                           Text="{loc:Loc statusRunning}"
+                                           FontSize="12" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource SystemFillColorSuccessBrush}"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
 
                 <!-- Status -->
                 <ui:Card Padding="20" Margin="0,0,0,12">
@@ -97,46 +168,28 @@
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
 
-                        <TextBlock Grid.Row="0" Grid.Column="0" Text="{loc:Loc statusController}"
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="{loc:Loc statusScreen}"
                                    Margin="0,0,16,8"
                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
-                        <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal"
-                                    HorizontalAlignment="Right" Margin="0,0,0,8">
-                            <TextBlock x:Name="ControllerStatusLabel"
-                                       Text="{loc:Loc statusUnconnected}"
-                                       FontWeight="SemiBold"
-                                       Foreground="{DynamicResource SystemFillColorCriticalBrush}"/>
-                            <TextBlock Text="·" Margin="6,0" VerticalAlignment="Center"
-                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
-                            <TextBlock x:Name="PausedStatusLabel"
-                                       Text="{loc:Loc statusRunning}"
-                                       FontWeight="SemiBold"
-                                       Foreground="{DynamicResource SystemFillColorSuccessBrush}"/>
-                        </StackPanel>
-
-                        <TextBlock Grid.Row="1" Grid.Column="0" Text="{loc:Loc statusScreen}"
-                                   Margin="0,0,16,8"
-                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
-                        <TextBlock Grid.Row="1" Grid.Column="1" x:Name="CurrentScreenLabel"
+                        <TextBlock Grid.Row="0" Grid.Column="1" x:Name="CurrentScreenLabel"
                                    Text="{loc:Loc statusUnknown}"
                                    Margin="0,0,0,8" HorizontalAlignment="Right"
                                    TextTrimming="CharacterEllipsis"/>
 
-                        <TextBlock Grid.Row="2" Grid.Column="0" Text="{loc:Loc statusMousePosition}"
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="{loc:Loc statusMousePosition}"
                                    Margin="0,0,16,0"
                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
-                        <TextBlock Grid.Row="2" Grid.Column="1" x:Name="MousePositionLabel"
+                        <TextBlock Grid.Row="1" Grid.Column="1" x:Name="MousePositionLabel"
                                    Text="(0, 0)"
                                    HorizontalAlignment="Right"
                                    FontFamily="Consolas, Cascadia Mono, monospace"/>
 
-                        <TextBlock Grid.Row="3" Grid.Column="0" Text="{loc:Loc statusInput}"
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="{loc:Loc statusInput}"
                                    Margin="0,8,16,0"
                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
-                        <Grid Grid.Row="3" Grid.Column="1" Margin="0,6,0,0">
+                        <Grid Grid.Row="2" Grid.Column="1" Margin="0,6,0,0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>

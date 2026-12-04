@@ -62,8 +62,8 @@ namespace AnotherGamepadPlus.Views
         {
             InitializeComponent();
 
-            // 设置窗口标题为版本号（来源于 csproj 的 <Version>）
-            this.Title += $" - v{GetAppVersion()}";
+            // 标题栏版本徽章（来源于 csproj 的 <Version>）
+            VersionLabel.Text = $"v{GetAppVersion()}";
 
             // 初始化托盘图标
             _notifyIcon = new NotifyIcon

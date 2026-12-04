@@ -9,12 +9,13 @@
   "profilesOpenFolder": "打开方案文件夹",
   "menuLanguage": "语言",
   "navHome": "主页",
+  "appTagline": "把手柄变成鼠标控制器",
   "settingsOpen": "设置",
   "settingsTitle": "设置",
   "appearanceTitle": "外观",
-  "appearanceDescription": "选择应用使用的主题。",
+  "appearanceDescription": "选择应用使用的主题",
   "profilesSettingsTitle": "Lua 方案",
-  "profilesSettingsDescription": "选择应用到控制器输入的 Lua 方案。",
+  "profilesSettingsDescription": "选择应用到控制器输入的 Lua 方案",
   "openSettingsFolder": "设置文件夹",
   "menuTheme": "主题",
   "themeSystem": "跟随系统",
@@ -22,8 +23,8 @@
   "themeDark": "深色",
   "menuExit": "退出",
 
-  "balloonProfileLoaded": "方案“{0}”加载成功。",
-  "balloonProfileFailed": "方案“{0}”加载失败。",
+  "balloonProfileLoaded": "方案“{0}”加载成功",
+  "balloonProfileFailed": "方案“{0}”加载失败",
 
   "statusController": "控制器",
   "statusConnected": "已连接",
@@ -36,12 +37,12 @@
   "statusInput": "输入",
 
   "pointerTitle": "指针",
-  "pointerDescription": "调整摇杆控制光标的方式。",
+  "pointerDescription": "调整摇杆控制光标的方式",
   "pointerSensitivity": "灵敏度",
   "pointerDeadzone": "摇杆死区",
 
   "controlsTitle": "默认按键",
-  "controlsDescription": "内置映射，可通过 Lua 脚本覆盖任意输入。",
+  "controlsDescription": "内置映射，可通过 Lua 脚本覆盖任意输入",
 
   "controlsLeftStickAction": "移动鼠标",
   "controlsAAction": "左键单击",

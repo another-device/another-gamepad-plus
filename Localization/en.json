@@ -9,12 +9,13 @@
   "profilesOpenFolder": "Open profiles folder",
   "menuLanguage": "Language",
   "navHome": "Home",
+  "appTagline": "Turn your gamepad into a mouse",
   "settingsOpen": "Settings",
   "settingsTitle": "Settings",
   "appearanceTitle": "Appearance",
-  "appearanceDescription": "Choose the theme used by the application.",
+  "appearanceDescription": "Choose the theme used by the application",
   "profilesSettingsTitle": "Lua Profile",
-  "profilesSettingsDescription": "Select the Lua profile applied to controller input.",
+  "profilesSettingsDescription": "Select the Lua profile applied to controller input",
   "openSettingsFolder": "Settings folder",
   "menuTheme": "Theme",
   "themeSystem": "Follow system",
@@ -22,8 +23,8 @@
   "themeDark": "Dark",
   "menuExit": "Exit",
 
-  "balloonProfileLoaded": "Profile '{0}' is loaded successfully.",
-  "balloonProfileFailed": "Failed to load profile '{0}'.",
+  "balloonProfileLoaded": "Profile '{0}' is loaded successfully",
+  "balloonProfileFailed": "Failed to load profile '{0}'",
 
   "statusController": "Controller",
   "statusConnected": "Connected",
@@ -36,12 +37,12 @@
   "statusInput": "Input",
 
   "pointerTitle": "Pointer",
-  "pointerDescription": "Tune how the sticks move the cursor.",
+  "pointerDescription": "Tune how the sticks move the cursor",
   "pointerSensitivity": "Sensitivity",
   "pointerDeadzone": "Joystick deadzone",
 
   "controlsTitle": "Default controls",
-  "controlsDescription": "Built-in mapping. Override any input with a Lua script.",
+  "controlsDescription": "Built-in mapping. Override any input with a Lua script",
 
   "controlsLeftStickAction": "Move mouse",
   "controlsAAction": "Left click",
