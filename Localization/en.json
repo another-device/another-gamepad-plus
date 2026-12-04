@@ -63,6 +63,7 @@
   "aboutTitle": "About",
   "aboutDescription": "A lightweight tray app that turns an Xbox-style controller into a mouse, with Lua-based remapping",
   "aboutLinksTitle": "Links",
+  "aboutOfficialSite": "Official website",
   "aboutWebsite": "GitHub repository",
   "aboutReleases": "Releases",
   "aboutDocs": "Documentation",

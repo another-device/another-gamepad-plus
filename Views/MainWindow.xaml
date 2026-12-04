@@ -8,9 +8,8 @@
         xmlns:local="clr-namespace:AnotherGamepadPlus"
         mc:Ignorable="d"
         Title="Another Gamepad Plus"
-        Width="640" Height="640"
-        MinWidth="640" MaxWidth="640"
-        MinHeight="640" MaxHeight="640"
+        Width="720" Height="700"
+        MinWidth="720" MinHeight="600"
         SizeToContent="Manual"
         ResizeMode="CanMinimize"
         WindowStartupLocation="CenterScreen"
@@ -18,6 +17,7 @@
         WindowCornerPreference="Round"
         ExtendsContentIntoTitleBar="True"
         FontFamily="Segoe UI Variable Text, Microsoft YaHei UI, Segoe UI"
+        Loaded="MainWindow_Loaded"
         Closing="Window_Closing">
     <ui:FluentWindow.Resources>
         <Style x:Key="KeyBadge" TargetType="Border">
@@ -358,7 +358,7 @@
                 </ui:Card>
 
                 <!-- Project link -->
-                <TextBlock Margin="4,4,0,0"
+                <TextBlock Margin="4,4,0,0" TextWrapping="Wrap"
                            Foreground="{DynamicResource TextFillColorSecondaryBrush}">
                     <Run Text="{loc:Loc footerProjectInfo}"/>
                     <Hyperlink NavigateUri="https://github.com/another-device/another-gamepad-plus"
@@ -499,6 +499,11 @@
                             <TextBlock Text="{loc:Loc aboutLinksTitle}"
                                        FontSize="15" FontWeight="SemiBold"/>
                             <WrapPanel Margin="0,12,0,0">
+                                <ui:Button Appearance="Secondary" Padding="14,7" Margin="0,0,8,8"
+                                           Tag="https://another-device.github.io/another-gamepad-plus/"
+                                           Click="AboutLink_Click"
+                                           Content="{loc:Loc aboutOfficialSite}"
+                                           AutomationProperties.Name="{loc:Loc aboutOfficialSite}"/>
                                 <ui:Button Appearance="Secondary" Padding="14,7" Margin="0,0,8,8"
                                            Tag="https://github.com/another-device/another-gamepad-plus"
                                            Click="AboutLink_Click"

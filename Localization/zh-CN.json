@@ -63,6 +63,7 @@
   "aboutTitle": "关于",
   "aboutDescription": "一个常驻托盘的小工具，让你在 Windows 上用手柄控制鼠标，并支持 Lua 重映射",
   "aboutLinksTitle": "链接",
+  "aboutOfficialSite": "官网",
   "aboutWebsite": "GitHub 仓库",
   "aboutReleases": "版本发布",
   "aboutDocs": "文档",

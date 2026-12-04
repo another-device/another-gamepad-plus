@@ -501,6 +501,40 @@ namespace AnotherGamepadPlus.Views
             });
         }
 
+        private void MainWindow_Loaded(object sender, RoutedEventArgs e)
+        {
+            // 启动时按当前语言与实际内容测量一次，再锁定窗口尺寸
+            // 这样无需写死宽高，切换页面时也不会出现窗口跳动
+            SizeToContent = SizeToContent.WidthAndHeight;
+            UpdateLayout();
+
+            Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(LockWindowSize));
+        }
+
+        private void LockWindowSize()
+        {
+            double measuredWidth = ActualWidth;
+            double measuredHeight = ActualHeight;
+
+            SizeToContent = SizeToContent.Manual;
+
+            Rect workArea = SystemParameters.WorkArea;
+            double maxWidth = Math.Max(MinWidth, Math.Min(860d, workArea.Width * 0.9));
+            double maxHeight = Math.Max(MinHeight, Math.Min(860d, workArea.Height * 0.9));
+
+            double width = Math.Clamp(measuredWidth, MinWidth, maxWidth);
+            double height = Math.Clamp(measuredHeight, MinHeight, maxHeight);
+
+            Width = width;
+            Height = height;
+            MinWidth = MaxWidth = width;
+            MinHeight = MaxHeight = height;
+
+            // 尺寸变化后重新居中，避免窗口只向右下角扩张
+            Left = workArea.Left + (workArea.Width - width) / 2;
+            Top = workArea.Top + (workArea.Height - height) / 2;
+        }
+
         private void MainWindow_StateChanged(object sender, EventArgs e)
         {
             // 不允许窗口最大化/全屏，任何触发方式都恢复为普通状态
