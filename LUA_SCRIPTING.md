@@ -4,7 +4,7 @@ Another Gamepad Plus lets you replace its built-in input mapping with your own L
 
 ## 1. Where scripts live
 
-- Put your `.lua` files in the **`Profiles` folder next to the executable** (during development: `bin\Debug\net8.0-windows\Profiles\`). The app creates the folder automatically on first start.
+- Put your `.lua` files in the **`Profiles` folder** at `%APPDATA%\AnotherGamepadPlus\Profiles\`. The app creates the folder automatically on first start; use **Open profiles folder** in the tray menu to jump there.
 - Only `.lua` files directly inside that folder are loaded (no sub-folders).
 - At startup the app runs with **Default** behavior (no script).
 - Open the tray icon menu and use the **Profiles** submenu to pick a profile. It lists every `.lua` file (by file name) plus **Default** (no script), and the active one is checked. The folder is re-scanned every time the menu opens, so new files appear without restarting.

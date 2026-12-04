@@ -54,7 +54,7 @@ To build the installer, run this from the repository root:
 .\pack.cmd
 ```
 
-The script reads the version from `Helpers/VersionInfo.cs`, publishes the app to `artifacts\publish`, and writes the installer to `artifacts\installer\agp-setup-<version>.exe`.
+The script reads `<Version>` from `agp.csproj`, publishes the app to `artifacts\publish`, and writes the installer to `artifacts\installer\agp-setup-<version>.exe`.
 
 Options (passed through `pack.cmd`):
 

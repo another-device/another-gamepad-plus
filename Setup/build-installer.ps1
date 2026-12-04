@@ -4,7 +4,7 @@
 
 .DESCRIPTION
     Steps:
-      1. Read the version from Helpers\VersionInfo.cs
+      1. Read <Version> from agp.csproj
       2. dotnet publish into artifacts\publish
       3. Compile Setup\installer.iss with ISCC.exe
 
@@ -33,16 +33,11 @@ $repoRoot = Split-Path -Parent $PSScriptRoot
 $publishDir = Join-Path $repoRoot "artifacts\publish"
 $installerDir = Join-Path $repoRoot "artifacts\installer"
 
-# --- Version from Helpers\VersionInfo.cs ---
-$versionFile = Join-Path $repoRoot "Helpers\VersionInfo.cs"
-$versionText = Get-Content $versionFile -Raw
-$major = [regex]::Match($versionText, 'Major\s*=\s*"([^"]+)"').Groups[1].Value
-$minor = [regex]::Match($versionText, 'Minor\s*=\s*"([^"]+)"').Groups[1].Value
-$patch = [regex]::Match($versionText, 'Patch\s*=\s*"([^"]+)"').Groups[1].Value
-if (-not ($major -and $minor -and $patch)) {
-    throw "Cannot read Major/Minor/Patch from $versionFile"
+# --- Version from agp.csproj (<Version> is the single source of truth) ---
+$appVersion = (& dotnet msbuild (Join-Path $repoRoot "agp.csproj") -getProperty:Version -nologo | Out-String).Trim()
+if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($appVersion)) {
+    throw "Cannot read <Version> from agp.csproj"
 }
-$appVersion = "$major.$minor.$patch"
 Write-Host "Version: $appVersion"
 
 # --- Publish ---

@@ -1,4 +1,5 @@
-﻿using NLua;
+﻿using AnotherGamepadPlus.Helpers;
+using NLua;
 using System.IO;
 
 namespace AnotherGamepadPlus.Services
@@ -27,19 +28,26 @@ namespace AnotherGamepadPlus.Services
             ? DefaultProfileName
             : Path.GetFileNameWithoutExtension(_currentProfilePath);
 
-        public LuaScriptService(MouseService mouseService, KeyboardService keyboardService, ControllerService controllerService, string profilesPath = "Profiles")
+        public LuaScriptService(MouseService mouseService, KeyboardService keyboardService, ControllerService controllerService)
         {
             _mouseService = mouseService;
             _keyboardService = keyboardService;
             _controllerService = controllerService;
 
-            _profilesDirectory = Path.Combine(AppContext.BaseDirectory, profilesPath);
+            _profilesDirectory = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                "AnotherGamepadPlus",
+                "Profiles");
             Directory.CreateDirectory(_profilesDirectory);
 
             RefreshProfiles();
 
-            // Start with the built-in behavior (no script)
-            SelectProfile(DefaultProfileName);
+            // Restore the profile from the previous session, falling back to the built-in behavior
+            string initialProfile = SettingService.Instance.Current.ProfileName;
+            if (!SelectProfile(initialProfile))
+            {
+                SelectProfile(DefaultProfileName);
+            }
         }
 
         /// <summary>Re-scans the profiles folder so newly added files appear without restarting.</summary>
@@ -68,6 +76,7 @@ namespace AnotherGamepadPlus.Services
             if (string.IsNullOrEmpty(profileName) ||
                 string.Equals(profileName, DefaultProfileName, StringComparison.OrdinalIgnoreCase))
             {
+                PersistProfile(DefaultProfileName);
                 return true;
             }
 
@@ -78,7 +87,14 @@ namespace AnotherGamepadPlus.Services
             if (!LoadScript(profilePath)) return false;
 
             _currentProfilePath = profilePath;
+            PersistProfile(ProfileName);
             return true;
+        }
+
+        private static void PersistProfile(string profileName)
+        {
+            SettingService.Instance.Current.ProfileName = profileName;
+            SettingService.Instance.Save();
         }
 
         private void InitState()

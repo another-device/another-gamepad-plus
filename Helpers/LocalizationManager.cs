@@ -19,7 +19,6 @@ namespace AnotherGamepadPlus.Helpers
         public static LocalizationManager Instance { get; } = new LocalizationManager();
 
         private readonly string _localizationDir;
-        private readonly string _preferencePath;
 
         private Dictionary<string, string> _strings = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         private Dictionary<string, string> _fallback = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -28,12 +27,6 @@ namespace AnotherGamepadPlus.Helpers
         private LocalizationManager()
         {
             _localizationDir = Path.Combine(AppContext.BaseDirectory, "Localization");
-
-            string appFolder = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                "AnotherGamepadPlus");
-            Directory.CreateDirectory(appFolder);
-            _preferencePath = Path.Combine(appFolder, "language.json");
         }
 
         /// <summary>Raised with "Item[]" so WPF indexer bindings refresh.</summary>
@@ -66,7 +59,8 @@ namespace AnotherGamepadPlus.Helpers
             LoadLanguageList();
             _fallback = LoadStrings(FallbackCulture);
 
-            string desired = LoadPreference();
+            string desired = SettingService.Instance.Current.Language;
+
             if (string.IsNullOrEmpty(desired))
             {
                 desired = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh"
@@ -165,33 +159,10 @@ namespace AnotherGamepadPlus.Helpers
 
         private string GetFilePath(string culture) => Path.Combine(_localizationDir, culture + ".json");
 
-        private string LoadPreference()
-        {
-            try
-            {
-                if (!File.Exists(_preferencePath)) return null;
-
-                using JsonDocument document = JsonDocument.Parse(File.ReadAllText(_preferencePath));
-                return document.RootElement.TryGetProperty("language", out JsonElement language)
-                    ? language.GetString()
-                    : null;
-            }
-            catch
-            {
-                return null;
-            }
-        }
-
         private void SavePreference(string culture)
         {
-            try
-            {
-                File.WriteAllText(_preferencePath, JsonSerializer.Serialize(new { language = culture }));
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Save language preference failed: {ex.Message}");
-            }
+            SettingService.Instance.Current.Language = culture;
+            SettingService.Instance.Save();
         }
 
         public sealed class LanguageInfo

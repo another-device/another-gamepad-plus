@@ -1,7 +1,9 @@
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
 using AnotherGamepadPlus.Helpers;
@@ -33,12 +35,35 @@ namespace AnotherGamepadPlus.Views
 
         private readonly NotifyIcon _notifyIcon;
 
+        // 避免程序化刷新设置页时触发 SelectionChanged 逻辑
+        private bool _isRefreshingSettings;
+
+        // 窗口是否通过托盘菜单隐藏（区别于普通最小化）
+        private bool _isHiddenToTray;
+
+        private static string GetAppVersion()
+        {
+            var assembly = System.Reflection.Assembly.GetExecutingAssembly();
+            var informational = assembly
+                .GetCustomAttribute<System.Reflection.AssemblyInformationalVersionAttribute>()?
+                .InformationalVersion;
+
+            if (string.IsNullOrWhiteSpace(informational))
+            {
+                return assembly.GetName().Version?.ToString(3) ?? "0.0.0";
+            }
+
+            // 去掉 +commit 之类的构建元数据
+            int metadataIndex = informational.IndexOf('+');
+            return metadataIndex >= 0 ? informational[..metadataIndex] : informational;
+        }
+
         public MainWindow()
         {
             InitializeComponent();
 
-            // 设置窗口标题为版本号
-            this.Title += $" - {VersionInfo.VersionWithPrefix}";
+            // 设置窗口标题为版本号（来源于 csproj 的 <Version>）
+            this.Title += $" - v{GetAppVersion()}";
 
             // 初始化托盘图标
             _notifyIcon = new NotifyIcon
@@ -81,6 +106,7 @@ namespace AnotherGamepadPlus.Views
 
             // 绑定设置到UI控件
             BindSettingsToControls();
+            RefreshSettingsPage();
         }
 
         private void UpdateStickDot(System.Windows.Shapes.Ellipse dot, float x, float y)
@@ -242,8 +268,7 @@ namespace AnotherGamepadPlus.Views
         {
             var loc = LocalizationManager.Instance;
 
-            // 窗口最小化即视为"已隐藏到托盘"
-            showItem.Text = loc.Get(WindowState == WindowState.Minimized ? "menuShowWindow" : "menuHideToTray");
+            showItem.Text = loc.Get(_isHiddenToTray ? "menuShowWindow" : "menuHideToTray");
             pauseItem.Text = loc.Get(isPaused ? "menuResume" : "menuPause");
         }
 
@@ -309,18 +334,134 @@ namespace AnotherGamepadPlus.Views
             var loc = LocalizationManager.Instance;
             ControllerStatusLabel.Text = loc.Get(isConnected ? "statusConnected" : "statusUnconnected");
             PausedStatusLabel.Text = loc.Get(isPaused ? "statusPaused" : "statusRunning");
+
+            // 方案下拉框里 "Defaults" 的显示名需要跟随语言刷新
+            RefreshSettingsPage();
+        }
+
+        private void NavHome_Click(object sender, RoutedEventArgs e)
+        {
+            ShowPage(showSettings: false);
+        }
+
+        private void NavSettings_Click(object sender, RoutedEventArgs e)
+        {
+            ShowPage(showSettings: true);
+        }
+
+        private void ShowPage(bool showSettings)
+        {
+            if (showSettings)
+            {
+                RefreshSettingsPage();
+            }
+
+            MainPage.Visibility = showSettings ? Visibility.Collapsed : Visibility.Visible;
+            SettingsPage.Visibility = showSettings ? Visibility.Visible : Visibility.Collapsed;
+
+            NavHomeButton.Appearance = showSettings
+                ? Wpf.Ui.Controls.ControlAppearance.Transparent
+                : Wpf.Ui.Controls.ControlAppearance.Secondary;
+            NavSettingsButton.Appearance = showSettings
+                ? Wpf.Ui.Controls.ControlAppearance.Secondary
+                : Wpf.Ui.Controls.ControlAppearance.Transparent;
+        }
+
+        private void RefreshSettingsPage()
+        {
+            if (ThemeComboBox == null || ProfileComboBox == null) return;
+
+            _isRefreshingSettings = true;
+            try
+            {
+                ThemeComboBox.SelectedIndex = App.ThemeSetting switch
+                {
+                    "light" => 1,
+                    "dark" => 2,
+                    _ => 0
+                };
+
+                LocalizationManager loc = LocalizationManager.Instance;
+                _luaService.RefreshProfiles();
+
+                ProfileComboBox.Items.Clear();
+
+                var defaultItem = new ComboBoxItem
+                {
+                    Tag = "Default",
+                    Content = loc.Get("profilesDefault")
+                };
+                ProfileComboBox.Items.Add(defaultItem);
+
+                ComboBoxItem selected = defaultItem;
+
+                foreach (string profilePath in _luaService.ProfileFiles)
+                {
+                    string profileName = Path.GetFileNameWithoutExtension(profilePath);
+                    var item = new ComboBoxItem
+                    {
+                        Tag = profileName,
+                        Content = profileName
+                    };
+                    ProfileComboBox.Items.Add(item);
+
+                    if (string.Equals(profileName, _luaService.ProfileName, StringComparison.OrdinalIgnoreCase))
+                    {
+                        selected = item;
+                    }
+                }
+
+                ProfileComboBox.SelectedItem = selected;
+            }
+            finally
+            {
+                _isRefreshingSettings = false;
+            }
+        }
+
+        private void ThemeComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_isRefreshingSettings) return;
+            if (ThemeComboBox.SelectedItem is not ComboBoxItem item || item.Tag is not string theme) return;
+
+            App.ApplyTheme(theme);
+
+            // 托盘菜单的勾选状态需要重建
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                _notifyIcon.ContextMenuStrip?.Dispose();
+                _notifyIcon.ContextMenuStrip = BuildContextMenu();
+            }));
+        }
+
+        private void ProfileComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_isRefreshingSettings) return;
+            if (ProfileComboBox.SelectedItem is not ComboBoxItem item || item.Tag is not string profileName) return;
+
+            SelectProfile(profileName);
+        }
+
+        private void OpenProfilesFolder_Click(object sender, RoutedEventArgs e)
+        {
+            OpenProfilesFolder();
+        }
+
+        private void OpenSettingsFolder_Click(object sender, RoutedEventArgs e)
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = SettingService.Instance.SettingsDirectory,
+                UseShellExecute = true
+            });
         }
 
         private void MainWindow_StateChanged(object sender, EventArgs e)
         {
-            // 当窗口最小化时
-            if (this.WindowState == WindowState.Minimized)
+            // 不允许窗口最大化/全屏，任何触发方式都恢复为普通状态
+            if (this.WindowState == WindowState.Maximized)
             {
-                this.ShowInTaskbar = false;
-            }
-            else
-            {
-                this.ShowInTaskbar = true;
+                this.WindowState = WindowState.Normal;
             }
         }
 
@@ -331,18 +472,20 @@ namespace AnotherGamepadPlus.Views
 
         private void ShowItem_Click(object sender, EventArgs e)
         {
-            // 如果窗口已最小化，则显示并恢复状态
-            if (this.WindowState == WindowState.Minimized)
+            if (_isHiddenToTray || !IsVisible || WindowState == WindowState.Minimized)
             {
-                // 显示窗口并恢复状态
                 ShowAndRestoreWindow();
             }
             else
             {
-                // 如果窗口已显示，则最小化到托盘
-                this.WindowState = WindowState.Minimized;
-                this.ShowInTaskbar = false;
+                HideToTray();
             }
+        }
+
+        private void HideToTray()
+        {
+            _isHiddenToTray = true;
+            Hide();
         }
 
         private void PauseItem_Click(object sender, EventArgs e)
@@ -359,16 +502,15 @@ namespace AnotherGamepadPlus.Views
 
         private void ShowAndRestoreWindow()
         {
-            // 显示窗口
+            _isHiddenToTray = false;
             this.Show();
+            this.ShowInTaskbar = true;
 
-            // 恢复窗口状态（如果需要）
             if (this.WindowState == WindowState.Minimized)
             {
                 this.WindowState = WindowState.Normal;
             }
 
-            // 激活窗口
             this.Activate();
         }
 

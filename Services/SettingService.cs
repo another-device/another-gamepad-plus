@@ -3,66 +3,59 @@ using System.Text.Json;
 
 namespace AnotherGamepadPlus.Helpers
 {
+    /// <summary>
+    /// Single source of truth for persistent settings.
+    /// Stored as %APPDATA%\AnotherGamepadPlus\settings.json.
+    /// </summary>
     public class SettingService
     {
-        // 配置文件路径（保存在应用程序数据目录）
+        public static SettingService Instance { get; } = new SettingService();
+
         private readonly string _configPath;
+        private readonly Settings _settings;
 
-        // 默认配置
-        private readonly Settings _defaultSettings = new Settings
+        private SettingService()
         {
-            DeadZone = 0.1f,
-            Sensitivity = 10.0f,
-        };
-
-        public SettingService()
-        {
-            // 获取应用程序数据目录
             string appDataPath = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-            string appFolder = Path.Combine(appDataPath, "AnotherGamepadPlus");
+            string settingsFolder = Path.Combine(appDataPath, "AnotherGamepadPlus", "Settings");
+            Directory.CreateDirectory(settingsFolder);
 
-            // 确保目录存在
-            Directory.CreateDirectory(appFolder);
-
-            // 配置文件完整路径
-            _configPath = Path.Combine(appFolder, "settings.json");
+            _configPath = Path.Combine(settingsFolder, "settings.json");
+            _settings = LoadFromDisk();
         }
 
-        // 加载保存的设置，如果没有则返回默认设置
-        public Settings LoadSettings()
-        {
-            try
-            {
-                if (File.Exists(_configPath))
-                {
-                    string json = File.ReadAllText(_configPath);
-                    return JsonSerializer.Deserialize<Settings>(json) ?? _defaultSettings;
-                }
-            }
-            catch (Exception ex)
-            {
-                // 处理读取错误，如文件损坏等
-                Console.WriteLine($"Load Settings Failed: {ex.Message}");
-            }
+        public Settings Current => _settings;
 
-            // 返回默认设置
-            return _defaultSettings;
-        }
+        /// <summary>Folder that contains settings.json.</summary>
+        public string SettingsDirectory => Path.GetDirectoryName(_configPath)!;
 
-        // 保存设置到文件
+        public Settings LoadSettings() => _settings;
+
         public void SaveSettings(Settings settings)
         {
+            // Callers may pass their own instance; keep the shared one in sync
+            if (!ReferenceEquals(settings, _settings))
+            {
+                _settings.DeadZone = settings.DeadZone;
+                _settings.Sensitivity = settings.Sensitivity;
+                _settings.Theme = settings.Theme;
+                _settings.Language = settings.Language;
+                _settings.ProfileName = settings.ProfileName;
+            }
+
+            Save();
+        }
+
+        public void Save()
+        {
             try
             {
-                // 确保设置值在有效范围内
-                settings.DeadZone = Math.Clamp(settings.DeadZone, 0.0f, 0.5f);
-                settings.Sensitivity = Math.Clamp(settings.Sensitivity, 1.0f, 30.0f);
+                _settings.DeadZone = Math.Clamp(_settings.DeadZone, 0.0f, 0.5f);
+                _settings.Sensitivity = Math.Clamp(_settings.Sensitivity, 1.0f, 30.0f);
 
-                // 序列化并保存
-                string json = JsonSerializer.Serialize(settings, new JsonSerializerOptions
+                string json = JsonSerializer.Serialize(_settings, new JsonSerializerOptions
                 {
-                    WriteIndented = true, // 格式化输出，便于人工编辑
-                    IncludeFields = true
+                    WriteIndented = true
                 });
 
                 File.WriteAllText(_configPath, json);
@@ -72,12 +65,39 @@ namespace AnotherGamepadPlus.Helpers
                 Console.WriteLine($"Save Settings Failed: {ex.Message}");
             }
         }
+
+        private Settings LoadFromDisk()
+        {
+            try
+            {
+                if (File.Exists(_configPath))
+                {
+                    string json = File.ReadAllText(_configPath);
+                    Settings loaded = JsonSerializer.Deserialize<Settings>(json);
+                    if (loaded != null) return loaded;
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Load Settings Failed: {ex.Message}");
+            }
+
+            return new Settings();
+        }
     }
 
-    // 设置数据模型
     public class Settings
     {
-        public float DeadZone { get; set; }
-        public float Sensitivity { get; set; }
+        public float DeadZone { get; set; } = 0.1f;
+        public float Sensitivity { get; set; } = 10.0f;
+
+        // "system" / "light" / "dark"
+        public string Theme { get; set; } = "system";
+
+        // Empty means "follow the system UI language"
+        public string Language { get; set; } = "";
+
+        // "Default" or a .lua file name inside the Profiles folder
+        public string ProfileName { get; set; } = "Default";
     }
 }

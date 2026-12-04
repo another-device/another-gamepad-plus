@@ -33,7 +33,7 @@ namespace AnotherGamepadPlus.Services
         public MouseService(ScreenService screenService)
         {
             _screenService = screenService;
-            _settingService = new SettingService();
+            _settingService = SettingService.Instance;
             LoadSettings();
         }
 

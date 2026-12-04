@@ -8,7 +8,7 @@
         xmlns:local="clr-namespace:AnotherGamepadPlus"
         mc:Ignorable="d"
         Title="Another-Gamepad-Plus"
-        Width="520" MinWidth="520" MinHeight="420"
+        Width="680" MinWidth="680" MinHeight="420"
         SizeToContent="Height"
         WindowStartupLocation="CenterScreen"
         WindowBackdropType="Mica"
@@ -42,10 +42,49 @@
 
         <ui:TitleBar Grid.Row="0"
                      FontSize="16" FontWeight="SemiBold"
+                     ShowMaximize="False" CanMaximize="False"
                      Title="{Binding Title, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}" />
 
-        <ScrollViewer Grid.Row="1" Padding="24,8,24,24" VerticalScrollBarVisibility="Auto">
-            <StackPanel>
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="160"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Navigation rail -->
+            <Border Grid.Column="0" BorderThickness="0,0,1,0"
+                    BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}"
+                    Background="{DynamicResource LayerFillColorDefaultBrush}">
+                <StackPanel Margin="12">
+                    <ui:Button x:Name="NavHomeButton" HorizontalAlignment="Stretch"
+                               HorizontalContentAlignment="Left" Padding="12,8"
+                               AutomationProperties.Name="{loc:Loc navHome}"
+                               Appearance="Secondary" Click="NavHome_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="Home24" FontSize="16" Margin="0,0,10,0"/>
+                            <TextBlock Text="{loc:Loc navHome}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </ui:Button>
+
+                    <ui:Button x:Name="NavSettingsButton" HorizontalAlignment="Stretch"
+                               HorizontalContentAlignment="Left" Padding="12,8" Margin="0,6,0,0"
+                               AutomationProperties.Name="{loc:Loc settingsOpen}"
+                               Appearance="Transparent" Click="NavSettings_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="Settings24" FontSize="16" Margin="0,0,10,0"/>
+                            <TextBlock Text="{loc:Loc settingsOpen}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </ui:Button>
+                </StackPanel>
+            </Border>
+
+        <ScrollViewer Grid.Column="1" Padding="24,16,24,24" VerticalScrollBarVisibility="Auto"
+                      Focusable="False" FocusVisualStyle="{x:Null}">
+            <Grid>
+                <StackPanel x:Name="MainPage">
+
+                <TextBlock Text="{loc:Loc navHome}" FontSize="18" FontWeight="SemiBold"
+                           Margin="0,0,0,12"/>
 
                 <!-- Status -->
                 <ui:Card Padding="20" Margin="0,0,0,12">
@@ -151,39 +190,6 @@
                             </StackPanel>
                         </Grid>
                     </Grid>
-                </ui:Card>
-
-                <!-- Pointer settings -->
-                <ui:Card Padding="20" Margin="0,0,0,12">
-                    <StackPanel>
-                        <TextBlock Text="{loc:Loc pointerTitle}"
-                                   FontSize="15" FontWeight="SemiBold"/>
-                        <TextBlock Text="{loc:Loc pointerDescription}"
-                                   Margin="0,2,0,16" TextWrapping="Wrap"
-                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
-
-                        <Grid>
-                            <TextBlock Text="{loc:Loc pointerSensitivity}"
-                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
-                            <TextBlock x:Name="SensitivityValueLabel" Text="10"
-                                       HorizontalAlignment="Right"/>
-                        </Grid>
-                        <Slider x:Name="SensitivitySlider"
-                                Minimum="3" Maximum="30" Value="10"
-                                Margin="0,4,0,16"
-                                ValueChanged="SensitivitySlider_ValueChanged"/>
-
-                        <Grid>
-                            <TextBlock Text="{loc:Loc pointerDeadzone}"
-                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
-                            <TextBlock x:Name="DeadZoneValueLabel" Text="0.1"
-                                       HorizontalAlignment="Right"/>
-                        </Grid>
-                        <Slider x:Name="DeadZoneSlider"
-                                Minimum="0.1" Maximum="0.5" Value="0.1"
-                                Margin="0,4,0,0"
-                                ValueChanged="DeadZoneSlider_ValueChanged"/>
-                    </StackPanel>
                 </ui:Card>
 
                 <!-- Default controls -->
@@ -293,7 +299,91 @@
                                Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}">hua-zhi-wan/another-gamepad-plus@github</Hyperlink>
                 </TextBlock>
 
-            </StackPanel>
+                </StackPanel>
+
+                <!-- Settings page -->
+                <StackPanel x:Name="SettingsPage" Visibility="Collapsed">
+                    <TextBlock Text="{loc:Loc settingsTitle}" FontSize="18" FontWeight="SemiBold"
+                               Margin="0,0,0,12"/>
+
+                    <!-- Pointer settings -->
+                    <ui:Card Padding="20" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="{loc:Loc pointerTitle}"
+                                       FontSize="15" FontWeight="SemiBold"/>
+                            <TextBlock Text="{loc:Loc pointerDescription}"
+                                       Margin="0,2,0,16" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+
+                            <Grid>
+                                <TextBlock Text="{loc:Loc pointerSensitivity}"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                                <TextBlock x:Name="SensitivityValueLabel" Text="10"
+                                           HorizontalAlignment="Right"/>
+                            </Grid>
+                            <Slider x:Name="SensitivitySlider"
+                                    Minimum="3" Maximum="30" Value="10"
+                                    Margin="0,4,0,16"
+                                    ValueChanged="SensitivitySlider_ValueChanged"/>
+
+                            <Grid>
+                                <TextBlock Text="{loc:Loc pointerDeadzone}"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                                <TextBlock x:Name="DeadZoneValueLabel" Text="0.1"
+                                           HorizontalAlignment="Right"/>
+                            </Grid>
+                            <Slider x:Name="DeadZoneSlider"
+                                    Minimum="0.1" Maximum="0.5" Value="0.1"
+                                    Margin="0,4,0,0"
+                                    ValueChanged="DeadZoneSlider_ValueChanged"/>
+                        </StackPanel>
+                    </ui:Card>
+
+                    <!-- Appearance -->
+                    <ui:Card Padding="20" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="{loc:Loc appearanceTitle}"
+                                       FontSize="15" FontWeight="SemiBold"/>
+                            <TextBlock Text="{loc:Loc appearanceDescription}"
+                                       Margin="0,2,0,16" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                            <ComboBox x:Name="ThemeComboBox" HorizontalAlignment="Left" MinWidth="180"
+                                      SelectionChanged="ThemeComboBox_SelectionChanged">
+                                <ComboBoxItem Tag="system" Content="{loc:Loc themeSystem}"/>
+                                <ComboBoxItem Tag="light" Content="{loc:Loc themeLight}"/>
+                                <ComboBoxItem Tag="dark" Content="{loc:Loc themeDark}"/>
+                            </ComboBox>
+                        </StackPanel>
+                    </ui:Card>
+
+                    <!-- Lua profiles -->
+                    <ui:Card Padding="20">
+                        <StackPanel>
+                            <TextBlock Text="{loc:Loc profilesSettingsTitle}"
+                                       FontSize="15" FontWeight="SemiBold"/>
+                            <TextBlock Text="{loc:Loc profilesSettingsDescription}"
+                                       Margin="0,2,0,16" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <ComboBox x:Name="ProfileComboBox" Grid.Column="0"
+                                          SelectionChanged="ProfileComboBox_SelectionChanged"/>
+                                <ui:Button Grid.Column="1" Margin="8,0,0,0"
+                                           Click="OpenProfilesFolder_Click"
+                                           Content="{loc:Loc profilesOpenFolder}"/>
+                            </Grid>
+                        </StackPanel>
+                    </ui:Card>
+
+                    <ui:Button HorizontalAlignment="Right" Margin="0,12,0,0"
+                               Click="OpenSettingsFolder_Click"
+                               Content="{loc:Loc openSettingsFolder}"/>
+                </StackPanel>
+            </Grid>
         </ScrollViewer>
+        </Grid>
     </Grid>
 </ui:FluentWindow>
