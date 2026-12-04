@@ -26,6 +26,20 @@
             "problemMatcher": "$msCompile"
         },
         {
+            "label": "package",
+            "type": "shell",
+            "command": "powershell",
+            "args": [
+                "-ExecutionPolicy", "Bypass",
+                "-File", "${workspaceFolder}/Setup/build-installer.ps1"
+            ],
+            "problemMatcher": [],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
+        },
+        {
             "label": "watch",
             "command": "dotnet",
             "type": "process",

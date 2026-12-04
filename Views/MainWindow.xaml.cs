@@ -99,11 +99,6 @@ namespace AnotherGamepadPlus.Views
             pauseItem.Click += PauseItem_Click;
             contextMenu.Items.Add(pauseItem);
 
-            // 添加"退出"菜单项
-            var exitItem = new ToolStripMenuItem("Exit");
-            exitItem.Click += ExitItem_Click;
-            contextMenu.Items.Add(exitItem);
-
             // 添加"重新加载Lua脚本"菜单项
             var changeLayout = new ToolStripMenuItem("Change Layout");
             changeLayout.Click += (object sender, EventArgs e) =>
@@ -112,6 +107,11 @@ namespace AnotherGamepadPlus.Views
                 ShowBalloonTip($"Script '{_luaService.LayoutName}' is loaded successfully.");
             };
             contextMenu.Items.Add(changeLayout);
+
+            // 添加"退出"菜单项
+            var exitItem = new ToolStripMenuItem("Exit");
+            exitItem.Click += ExitItem_Click;
+            contextMenu.Items.Add(exitItem);
 
             // 关联右键菜单
             _notifyIcon.ContextMenuStrip = contextMenu;

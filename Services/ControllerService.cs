@@ -5,7 +5,8 @@ namespace AnotherGamepadPlus.Services
 {
     public class ControllerService : IDisposable
     {
-        private readonly uint _controllerIndex = 0; // 默认使用第一个手柄
+        private const uint MaxControllers = 4; // XInput 最多支持 4 个手柄
+        private readonly bool[] _controllerConnected = new bool[MaxControllers];
         private bool _isRunning;
         private CancellationTokenSource _cts;
         private Task _pollingTask;
@@ -64,15 +65,20 @@ namespace AnotherGamepadPlus.Services
 
         public void SetVibration(ushort leftMotor, ushort rightMotor)
         {
-            if (!_isConnected) return;
-
             var vibration = new XInputVibration
             {
                 wLeftMotorSpeed = leftMotor,
                 wRightMotorSpeed = rightMotor
             };
 
-            NativeMethods.XInputSetState(_controllerIndex, ref vibration);
+            // 向所有已连接的手柄发送震动
+            for (uint i = 0; i < MaxControllers; i++)
+            {
+                if (_controllerConnected[i])
+                {
+                    NativeMethods.XInputSetState(i, ref vibration);
+                }
+            }
         }
 
         // 震动
@@ -93,144 +99,97 @@ namespace AnotherGamepadPlus.Services
         {
             while (_isRunning)
             {
-                var result = NativeMethods.XInputGetState(_controllerIndex, out var state);
-                var isConnected = result == 0;
+                var combinedButtons = (ushort)0;
+                float lx = 0, ly = 0, rx = 0, ry = 0;
+                byte leftTrigger = 0, rightTrigger = 0;
+                var anyConnected = false;
 
-                // 连接状态变化
-                if (isConnected != _isConnected)
+                // 轮询所有手柄并合并输入，任意一个手柄都能控制设备
+                for (uint i = 0; i < MaxControllers; i++)
                 {
-                    _isConnected = isConnected;
-                    ConnectionStatusChanged?.Invoke(isConnected);
+                    var connected = NativeMethods.XInputGetState(i, out var state) == 0;
+                    _controllerConnected[i] = connected;
+
+                    if (!connected) continue;
+
+                    anyConnected = true;
+                    combinedButtons |= state.Gamepad.wButtons;
+
+                    lx = MaxAbs(lx, NormalizeThumbValue(state.Gamepad.sThumbLX));
+                    ly = MaxAbs(ly, NormalizeThumbValue(state.Gamepad.sThumbLY));
+                    rx = MaxAbs(rx, NormalizeThumbValue(state.Gamepad.sThumbRX));
+                    ry = MaxAbs(ry, NormalizeThumbValue(state.Gamepad.sThumbRY));
+
+                    if (state.Gamepad.bLeftTrigger > leftTrigger)
+                        leftTrigger = state.Gamepad.bLeftTrigger;
+                    if (state.Gamepad.bRightTrigger > rightTrigger)
+                        rightTrigger = state.Gamepad.bRightTrigger;
                 }
 
-                if (isConnected)
+                // 连接状态变化（任意一个手柄连接即视为已连接）
+                if (anyConnected != _isConnected)
                 {
-                    // 处理左摇杆
-                    var lx = NormalizeThumbValue(state.Gamepad.sThumbLX);
-                    var ly = NormalizeThumbValue(state.Gamepad.sThumbLY);
-                    LStickMoved?.Invoke(lx, ly);
+                    _isConnected = anyConnected;
+                    ConnectionStatusChanged?.Invoke(anyConnected);
 
-                    // 处理右摇杆
-                    var rx = NormalizeThumbValue(state.Gamepad.sThumbRX);
-                    var ry = NormalizeThumbValue(state.Gamepad.sThumbRY);
+                    // 全部断开时释放已按下的按键，避免鼠标按键卡住
+                    if (!anyConnected)
+                    {
+                        UpdateButtonStates(0);
+                    }
+                }
+
+                if (anyConnected)
+                {
+                    // 处理摇杆（多个手柄时取绝对值最大的分量）
+                    LStickMoved?.Invoke(lx, ly);
                     RStickMoved?.Invoke(rx, ry);
 
                     // 处理扳机键
-                    LeftTriggerChanged?.Invoke(state.Gamepad.bLeftTrigger);
-                    RightTriggerChanged?.Invoke(state.Gamepad.bRightTrigger);
+                    LeftTriggerChanged?.Invoke(leftTrigger);
+                    RightTriggerChanged?.Invoke(rightTrigger);
 
-
-                    // 处理Start按钮
-                    var startPressed = (state.Gamepad.wButtons & Constants.XINPUT_GAMEPAD_START) != 0;
-                    if (startPressed != _startButtonPressed)
-                    {
-                        _startButtonPressed = startPressed;
-                        StartButtonStateChanged?.Invoke(startPressed);
-                    }
-
-                    // 处理Back按钮
-                    var backPressed = (state.Gamepad.wButtons & Constants.XINPUT_GAMEPAD_BACK) != 0;
-                    if (backPressed != _backButtonPressed)
-                    {
-                        _backButtonPressed = backPressed;
-                        BackButtonStateChanged?.Invoke(backPressed);
-                    }
-
-                    // 处理A按钮
-                    var aPressed = (state.Gamepad.wButtons & Constants.XINPUT_GAMEPAD_A) != 0;
-                    if (aPressed != _aButtonPressed)
-                    {
-                        _aButtonPressed = aPressed;
-                        AButtonStateChanged?.Invoke(aPressed);
-                    }
-
-                    // 处理B按钮
-                    var bPressed = (state.Gamepad.wButtons & Constants.XINPUT_GAMEPAD_B) != 0;
-                    if (bPressed != _bButtonPressed)
-                    {
-                        _bButtonPressed = bPressed;
-                        BButtonStateChanged?.Invoke(bPressed);
-                    }
-
-                    // 处理X按钮
-                    var xPressed = (state.Gamepad.wButtons & Constants.XINPUT_GAMEPAD_X) != 0;
-                    if (xPressed != _xButtonPressed)
-                    {
-                        _xButtonPressed = xPressed;
-                        XButtonStateChanged?.Invoke(xPressed);
-                    }
-
-                    // 处理Y按钮
-                    var yPressed = (state.Gamepad.wButtons & Constants.XINPUT_GAMEPAD_Y) != 0;
-                    if (yPressed != _yButtonPressed)
-                    {
-                        _yButtonPressed = yPressed;
-                        YButtonStateChanged?.Invoke(yPressed);
-                    }
-
-
-                    // 处理LB按钮
-                    var lbPressed = (state.Gamepad.wButtons & Constants.XINPUT_GAMEPAD_LEFT_SHOULDER) != 0;
-                    if (lbPressed != _lbPressed)
-                    {
-                        _lbPressed = lbPressed;
-                        LBStateChanged?.Invoke(lbPressed);
-                    }
-
-                    // 处理RB按钮
-                    var rbPressed = (state.Gamepad.wButtons & Constants.XINPUT_GAMEPAD_RIGHT_SHOULDER) != 0;
-                    if (rbPressed != _rbPressed)
-                    {
-                        _rbPressed = rbPressed;
-                        RBStateChanged?.Invoke(rbPressed);
-                    }
-
-                    // 处理L按钮
-                    var lButtonPressed = (state.Gamepad.wButtons & Constants.XINPUT_GAMEPAD_LEFT_THUMB) != 0;
-                    if (lButtonPressed != _lButtonPressed)
-                    {
-                        _lButtonPressed = lButtonPressed;
-                        LButtonStateChanged?.Invoke(lButtonPressed);
-                    }
-
-                    // 处理R按钮
-                    var rButtonPressed = (state.Gamepad.wButtons & Constants.XINPUT_GAMEPAD_RIGHT_THUMB) != 0;
-                    if (rButtonPressed != _rButtonPressed)
-                    {
-                        _rButtonPressed = rButtonPressed;
-                        RButtonStateChanged?.Invoke(rButtonPressed);
-                    }
-
-                    // 处理DPad按钮
-                    var dpadUpPressed = (state.Gamepad.wButtons & Constants.XINPUT_GAMEPAD_DPAD_UP) != 0;
-                    if (dpadUpPressed != _dPadUpPressed)
-                    {
-                        _dPadUpPressed = dpadUpPressed;
-                        DPadUpStateChanged?.Invoke(dpadUpPressed);
-                    }
-                    var dpadDownPressed = (state.Gamepad.wButtons & Constants.XINPUT_GAMEPAD_DPAD_DOWN) != 0;
-                    if (dpadDownPressed != _dPadDownPressed)
-                    {
-                        _dPadDownPressed = dpadDownPressed;
-                        DPadDownStateChanged?.Invoke(dpadDownPressed);
-                    }
-                    var dpadLeftPressed = (state.Gamepad.wButtons & Constants.XINPUT_GAMEPAD_DPAD_LEFT) != 0;
-                    if (dpadLeftPressed != _dPadLeftPressed)
-                    {
-                        _dPadLeftPressed = dpadLeftPressed;
-                        DPadLeftStateChanged?.Invoke(dpadLeftPressed);
-                    }
-                    var dpadRightPressed = (state.Gamepad.wButtons & Constants.XINPUT_GAMEPAD_DPAD_RIGHT) != 0;
-                    if (dpadRightPressed != _dPadRightPressed)
-                    {
-                        _dPadRightPressed = dpadRightPressed;
-                        DPadRightStateChanged?.Invoke(dpadRightPressed);
-                    }
+                    // 处理按键
+                    UpdateButtonStates(combinedButtons);
                 }
 
                 // 控制 polling 频率 (约100Hz)
                 Thread.Sleep(10);
             }
+        }
+
+        // 根据合并后的按键状态触发变化事件
+        private void UpdateButtonStates(ushort buttons)
+        {
+            UpdateButtonState(buttons, Constants.XINPUT_GAMEPAD_START, ref _startButtonPressed, StartButtonStateChanged);
+            UpdateButtonState(buttons, Constants.XINPUT_GAMEPAD_BACK, ref _backButtonPressed, BackButtonStateChanged);
+            UpdateButtonState(buttons, Constants.XINPUT_GAMEPAD_A, ref _aButtonPressed, AButtonStateChanged);
+            UpdateButtonState(buttons, Constants.XINPUT_GAMEPAD_B, ref _bButtonPressed, BButtonStateChanged);
+            UpdateButtonState(buttons, Constants.XINPUT_GAMEPAD_X, ref _xButtonPressed, XButtonStateChanged);
+            UpdateButtonState(buttons, Constants.XINPUT_GAMEPAD_Y, ref _yButtonPressed, YButtonStateChanged);
+            UpdateButtonState(buttons, Constants.XINPUT_GAMEPAD_LEFT_SHOULDER, ref _lbPressed, LBStateChanged);
+            UpdateButtonState(buttons, Constants.XINPUT_GAMEPAD_RIGHT_SHOULDER, ref _rbPressed, RBStateChanged);
+            UpdateButtonState(buttons, Constants.XINPUT_GAMEPAD_LEFT_THUMB, ref _lButtonPressed, LButtonStateChanged);
+            UpdateButtonState(buttons, Constants.XINPUT_GAMEPAD_RIGHT_THUMB, ref _rButtonPressed, RButtonStateChanged);
+            UpdateButtonState(buttons, Constants.XINPUT_GAMEPAD_DPAD_UP, ref _dPadUpPressed, DPadUpStateChanged);
+            UpdateButtonState(buttons, Constants.XINPUT_GAMEPAD_DPAD_DOWN, ref _dPadDownPressed, DPadDownStateChanged);
+            UpdateButtonState(buttons, Constants.XINPUT_GAMEPAD_DPAD_LEFT, ref _dPadLeftPressed, DPadLeftStateChanged);
+            UpdateButtonState(buttons, Constants.XINPUT_GAMEPAD_DPAD_RIGHT, ref _dPadRightPressed, DPadRightStateChanged);
+        }
+
+        private static void UpdateButtonState(ushort buttons, ushort mask, ref bool previous, Action<bool> handler)
+        {
+            var pressed = (buttons & mask) != 0;
+            if (pressed == previous) return;
+
+            previous = pressed;
+            handler?.Invoke(pressed);
+        }
+
+        // 取两个值中绝对值更大的一个
+        private static float MaxAbs(float current, float value)
+        {
+            return Math.Abs(value) > Math.Abs(current) ? value : current;
         }
 
         // 将摇杆值标准化到 [-1.0, 1.0] 范围

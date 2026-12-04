@@ -40,6 +40,31 @@ The tool supports adjustments for:
 
 - **Deadzone**: Adjust the deadzone of the joystick to avoid unintended cursor movement.
 
+## Building & Packaging
+
+One-time prerequisite: [Inno Setup](https://jrsoftware.org/isinfo.php) 6.3 or newer.
+
+```powershell
+winget install JRSoftware.InnoSetup
+```
+
+To build the installer, run this from the repository root:
+
+```powershell
+.\pack.cmd
+```
+
+The script reads the version from `Helpers/VersionInfo.cs`, publishes the app to `artifacts\publish`, and writes the installer to `artifacts\installer\agp-setup-<version>.exe`.
+
+Options (passed through `pack.cmd`):
+
+- `-FrameworkDependent` — smaller installer, but the user must install the .NET Desktop Runtime.
+- `-InnoCompiler <path>` — use a specific `ISCC.exe`.
+
+In VS Code, `Ctrl+Shift+B` runs the same packaging task.
+
+> Upgrading from the old MSI: uninstall it once manually first, because the Inno Setup installer uses a different product identity.
+
 ## Project Structure
 
 The repository includes the following key directories and files for development and deployment:
