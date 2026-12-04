@@ -9,11 +9,14 @@
   "profilesOpenFolder": "Open profiles folder",
   "menuLanguage": "Language",
   "navHome": "Home",
+  "navAbout": "About",
   "appTagline": "Turn your gamepad into a mouse",
   "settingsOpen": "Settings",
   "settingsTitle": "Settings",
   "appearanceTitle": "Appearance",
   "appearanceDescription": "Choose the theme used by the application",
+  "languageTitle": "Language",
+  "languageDescription": "Choose the interface language",
   "profilesSettingsTitle": "Lua Profile",
   "profilesSettingsDescription": "Select the Lua profile applied to controller input",
   "openSettingsFolder": "Settings folder",
@@ -55,5 +58,19 @@
   "controlsDPadAction": "Arrow keys",
   "controlsYAction": "Free for Lua scripts",
 
-  "footerProjectInfo": "Project info:"
+  "footerProjectInfo": "Project info:",
+
+  "aboutTitle": "About",
+  "aboutDescription": "A lightweight tray app that turns an Xbox-style controller into a mouse, with Lua-based remapping",
+  "aboutLinksTitle": "Links",
+  "aboutWebsite": "GitHub repository",
+  "aboutReleases": "Releases",
+  "aboutDocs": "Documentation",
+  "aboutAuthorTitle": "Author",
+  "aboutAuthorName": "hua-zhi-wan",
+  "aboutPersonalSite": "Personal site",
+  "aboutBilibili": "Bilibili",
+  "aboutLicenseTitle": "License",
+  "aboutLicenseDescription": "Released under the MIT License",
+  "aboutLicenseLink": "View license"
 }

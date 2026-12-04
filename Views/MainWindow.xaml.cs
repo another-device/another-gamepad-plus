@@ -64,6 +64,7 @@ namespace AnotherGamepadPlus.Views
 
             // 标题栏版本徽章（来源于 csproj 的 <Version>）
             VersionLabel.Text = $"v{GetAppVersion()}";
+            AboutVersionLabel.Text = $"v{GetAppVersion()}";
 
             // 初始化托盘图标
             _notifyIcon = new NotifyIcon
@@ -339,37 +340,55 @@ namespace AnotherGamepadPlus.Views
             RefreshSettingsPage();
         }
 
+        private enum AppPage
+        {
+            Home,
+            Settings,
+            About
+        }
+
         private void NavHome_Click(object sender, RoutedEventArgs e)
         {
-            ShowPage(showSettings: false);
+            ShowPage(AppPage.Home);
         }
 
         private void NavSettings_Click(object sender, RoutedEventArgs e)
         {
-            ShowPage(showSettings: true);
+            ShowPage(AppPage.Settings);
         }
 
-        private void ShowPage(bool showSettings)
+        private void NavAbout_Click(object sender, RoutedEventArgs e)
         {
-            if (showSettings)
+            ShowPage(AppPage.About);
+        }
+
+        private void ShowPage(AppPage page)
+        {
+            if (page == AppPage.Settings)
             {
                 RefreshSettingsPage();
             }
 
-            MainPage.Visibility = showSettings ? Visibility.Collapsed : Visibility.Visible;
-            SettingsPage.Visibility = showSettings ? Visibility.Visible : Visibility.Collapsed;
+            MainPage.Visibility = page == AppPage.Home ? Visibility.Visible : Visibility.Collapsed;
+            SettingsPage.Visibility = page == AppPage.Settings ? Visibility.Visible : Visibility.Collapsed;
+            AboutPage.Visibility = page == AppPage.About ? Visibility.Visible : Visibility.Collapsed;
 
-            NavHomeButton.Appearance = showSettings
-                ? Wpf.Ui.Controls.ControlAppearance.Transparent
-                : Wpf.Ui.Controls.ControlAppearance.Secondary;
-            NavSettingsButton.Appearance = showSettings
+            NavHomeButton.Appearance = page == AppPage.Home
                 ? Wpf.Ui.Controls.ControlAppearance.Secondary
                 : Wpf.Ui.Controls.ControlAppearance.Transparent;
+            NavSettingsButton.Appearance = page == AppPage.Settings
+                ? Wpf.Ui.Controls.ControlAppearance.Secondary
+                : Wpf.Ui.Controls.ControlAppearance.Transparent;
+            NavAboutButton.Appearance = page == AppPage.About
+                ? Wpf.Ui.Controls.ControlAppearance.Secondary
+                : Wpf.Ui.Controls.ControlAppearance.Transparent;
+
+            MainScrollViewer.ScrollToTop();
         }
 
         private void RefreshSettingsPage()
         {
-            if (ThemeComboBox == null || ProfileComboBox == null) return;
+            if (ThemeComboBox == null || LanguageComboBox == null || ProfileComboBox == null) return;
 
             _isRefreshingSettings = true;
             try
@@ -383,6 +402,24 @@ namespace AnotherGamepadPlus.Views
 
                 LocalizationManager loc = LocalizationManager.Instance;
                 _luaService.RefreshProfiles();
+
+                LanguageComboBox.Items.Clear();
+                ComboBoxItem selectedLanguage = null;
+                foreach (var language in loc.Languages)
+                {
+                    var item = new ComboBoxItem
+                    {
+                        Tag = language.Culture,
+                        Content = language.DisplayName
+                    };
+                    LanguageComboBox.Items.Add(item);
+
+                    if (string.Equals(language.Culture, loc.Culture, StringComparison.OrdinalIgnoreCase))
+                    {
+                        selectedLanguage = item;
+                    }
+                }
+                LanguageComboBox.SelectedItem = selectedLanguage;
 
                 ProfileComboBox.Items.Clear();
 
@@ -434,6 +471,14 @@ namespace AnotherGamepadPlus.Views
             }));
         }
 
+        private void LanguageComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_isRefreshingSettings) return;
+            if (LanguageComboBox.SelectedItem is not ComboBoxItem item || item.Tag is not string culture) return;
+
+            LocalizationManager.Instance.SetLanguage(culture);
+        }
+
         private void ProfileComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (_isRefreshingSettings) return;
@@ -462,6 +507,15 @@ namespace AnotherGamepadPlus.Views
             if (this.WindowState == WindowState.Maximized)
             {
                 this.WindowState = WindowState.Normal;
+            }
+        }
+
+        private void TitleBar_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            // 固定窗口尺寸，双击标题栏不触发最大化
+            if (e.ClickCount == 2)
+            {
+                e.Handled = true;
             }
         }
 
@@ -888,6 +942,18 @@ namespace AnotherGamepadPlus.Views
                 UseShellExecute = true
             });
             e.Handled = true;
+        }
+
+        private void AboutLink_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is FrameworkElement { Tag: string url } && !string.IsNullOrWhiteSpace(url))
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                {
+                    FileName = url,
+                    UseShellExecute = true
+                });
+            }
         }
 
         private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)

@@ -8,8 +8,11 @@
         xmlns:local="clr-namespace:AnotherGamepadPlus"
         mc:Ignorable="d"
         Title="Another Gamepad Plus"
-        Width="680" MinWidth="680" MinHeight="420"
-        SizeToContent="Height"
+        Width="640" Height="640"
+        MinWidth="640" MaxWidth="640"
+        MinHeight="640" MaxHeight="640"
+        SizeToContent="Manual"
+        ResizeMode="CanMinimize"
         WindowStartupLocation="CenterScreen"
         WindowBackdropType="Mica"
         WindowCornerPreference="Round"
@@ -49,7 +52,8 @@
         </Grid.RowDefinitions>
 
         <ui:TitleBar Grid.Row="0" Height="48"
-                     ShowMaximize="False" CanMaximize="False">
+                     ShowMaximize="False" CanMaximize="False"
+                     PreviewMouseLeftButtonDown="TitleBar_PreviewMouseLeftButtonDown">
             <ui:TitleBar.Header>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
                     <Border Width="26" Height="26" CornerRadius="6" Margin="0,0,10,0"
@@ -108,10 +112,20 @@
                             <TextBlock Text="{loc:Loc settingsOpen}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </ui:Button>
+
+                    <ui:Button x:Name="NavAboutButton" HorizontalAlignment="Stretch"
+                               HorizontalContentAlignment="Left" Padding="12,8" Margin="0,6,0,0"
+                               AutomationProperties.Name="{loc:Loc navAbout}"
+                               Appearance="Transparent" Click="NavAbout_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="Info24" FontSize="16" Margin="0,0,10,0"/>
+                            <TextBlock Text="{loc:Loc navAbout}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </ui:Button>
                 </StackPanel>
             </Border>
 
-        <ScrollViewer Grid.Column="1" Padding="24,16,24,24" VerticalScrollBarVisibility="Auto"
+        <ScrollViewer x:Name="MainScrollViewer" Grid.Column="1" Padding="24,16,24,24" VerticalScrollBarVisibility="Auto"
                       Focusable="False" FocusVisualStyle="{x:Null}">
             <Grid>
                 <StackPanel x:Name="MainPage">
@@ -347,9 +361,9 @@
                 <TextBlock Margin="4,4,0,0"
                            Foreground="{DynamicResource TextFillColorSecondaryBrush}">
                     <Run Text="{loc:Loc footerProjectInfo}"/>
-                    <Hyperlink NavigateUri="https://github.com/hua-zhi-wan/another-gamepad-plus"
+                    <Hyperlink NavigateUri="https://github.com/another-device/another-gamepad-plus"
                                RequestNavigate="Hyperlink_RequestNavigate"
-                               Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}">hua-zhi-wan/another-gamepad-plus@github</Hyperlink>
+                               Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}">another-device/another-gamepad-plus</Hyperlink>
                 </TextBlock>
 
                 </StackPanel>
@@ -409,6 +423,19 @@
                         </StackPanel>
                     </ui:Card>
 
+                    <!-- Language -->
+                    <ui:Card Padding="20" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="{loc:Loc languageTitle}"
+                                       FontSize="15" FontWeight="SemiBold"/>
+                            <TextBlock Text="{loc:Loc languageDescription}"
+                                       Margin="0,2,0,16" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                            <ComboBox x:Name="LanguageComboBox" HorizontalAlignment="Left" MinWidth="180"
+                                      SelectionChanged="LanguageComboBox_SelectionChanged"/>
+                        </StackPanel>
+                    </ui:Card>
+
                     <!-- Lua profiles -->
                     <ui:Card Padding="20">
                         <StackPanel>
@@ -434,6 +461,105 @@
                     <ui:Button HorizontalAlignment="Right" Margin="0,12,0,0"
                                Click="OpenSettingsFolder_Click"
                                Content="{loc:Loc openSettingsFolder}"/>
+                </StackPanel>
+
+                <!-- About page -->
+                <StackPanel x:Name="AboutPage" Visibility="Collapsed">
+                    <TextBlock Text="{loc:Loc aboutTitle}" FontSize="18" FontWeight="SemiBold"
+                               Margin="0,0,0,12"/>
+
+                    <ui:Card Padding="20" Margin="0,0,0,12">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <Border Width="48" Height="48" CornerRadius="10"
+                                        Background="{DynamicResource ControlFillColorSecondaryBrush}"
+                                        BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                                        BorderThickness="1">
+                                    <Image Source="/Resources/agp.ico" Width="32" Height="32"
+                                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                                </Border>
+                                <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock FontFamily="Segoe UI Variable Display, Segoe UI"
+                                               FontSize="20" FontWeight="SemiBold">
+                                        <Run Text="Another Gamepad "/><Run Text="Plus" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"/>
+                                    </TextBlock>
+                                    <TextBlock x:Name="AboutVersionLabel" Text="v1.0.0"
+                                               Margin="0,2,0,0" FontSize="12"
+                                               Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                                </StackPanel>
+                            </StackPanel>
+                            <TextBlock Text="{loc:Loc aboutDescription}" Margin="0,16,0,0"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                        </StackPanel>
+                    </ui:Card>
+
+                    <ui:Card Padding="20" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="{loc:Loc aboutLinksTitle}"
+                                       FontSize="15" FontWeight="SemiBold"/>
+                            <WrapPanel Margin="0,12,0,0">
+                                <ui:Button Appearance="Secondary" Padding="14,7" Margin="0,0,8,8"
+                                           Tag="https://github.com/another-device/another-gamepad-plus"
+                                           Click="AboutLink_Click"
+                                           Content="{loc:Loc aboutWebsite}"
+                                           AutomationProperties.Name="{loc:Loc aboutWebsite}"/>
+                                <ui:Button Appearance="Secondary" Padding="14,7" Margin="0,0,8,8"
+                                           Tag="https://github.com/another-device/another-gamepad-plus/releases"
+                                           Click="AboutLink_Click"
+                                           Content="{loc:Loc aboutReleases}"
+                                           AutomationProperties.Name="{loc:Loc aboutReleases}"/>
+                                <ui:Button Appearance="Secondary" Padding="14,7" Margin="0,0,8,8"
+                                           Tag="https://another-device.github.io/another-gamepad-plus/guide/"
+                                           Click="AboutLink_Click"
+                                           Content="{loc:Loc aboutDocs}"
+                                           AutomationProperties.Name="{loc:Loc aboutDocs}"/>
+                            </WrapPanel>
+                        </StackPanel>
+                    </ui:Card>
+
+                    <ui:Card Padding="20" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="{loc:Loc aboutAuthorTitle}"
+                                       FontSize="15" FontWeight="SemiBold"/>
+                            <TextBlock Text="{loc:Loc aboutAuthorName}" Margin="0,4,0,0"
+                                       FontSize="13"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                            <WrapPanel Margin="0,12,0,0">
+                                <ui:Button Appearance="Secondary" Padding="14,7" Margin="0,0,8,8"
+                                           Tag="https://github.com/hua-zhi-wan"
+                                           Click="AboutLink_Click"
+                                           Content="GitHub"
+                                           AutomationProperties.Name="GitHub"/>
+                                <ui:Button Appearance="Secondary" Padding="14,7" Margin="0,0,8,8"
+                                           Tag="https://a.huazhiwan.top"
+                                           Click="AboutLink_Click"
+                                           Content="{loc:Loc aboutPersonalSite}"
+                                           AutomationProperties.Name="{loc:Loc aboutPersonalSite}"/>
+                                <ui:Button Appearance="Secondary" Padding="14,7" Margin="0,0,8,8"
+                                           Tag="https://space.bilibili.com/496956009"
+                                           Click="AboutLink_Click"
+                                           Content="{loc:Loc aboutBilibili}"
+                                           AutomationProperties.Name="{loc:Loc aboutBilibili}"/>
+                            </WrapPanel>
+                        </StackPanel>
+                    </ui:Card>
+
+                    <ui:Card Padding="20">
+                        <StackPanel>
+                            <TextBlock Text="{loc:Loc aboutLicenseTitle}"
+                                       FontSize="15" FontWeight="SemiBold"/>
+                            <TextBlock Text="{loc:Loc aboutLicenseDescription}" Margin="0,4,0,8"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                            <ui:Button Appearance="Secondary" Padding="14,7" Margin="0,4,0,0"
+                                       HorizontalAlignment="Left"
+                                       Tag="https://github.com/another-device/another-gamepad-plus/blob/main/LICENSE"
+                                       Click="AboutLink_Click"
+                                       Content="{loc:Loc aboutLicenseLink}"
+                                       AutomationProperties.Name="{loc:Loc aboutLicenseLink}"/>
+                        </StackPanel>
+                    </ui:Card>
                 </StackPanel>
             </Grid>
         </ScrollViewer>
