@@ -59,6 +59,7 @@ Write-Host "Publishing (self-contained=$selfContained, runtime=$Runtime)..."
     -c $Configuration `
     -r $Runtime `
     --self-contained $selfContained `
+    -p:Version=$appVersion `
     -o $publishDir `
     --nologo
 if ($LASTEXITCODE -ne 0) {

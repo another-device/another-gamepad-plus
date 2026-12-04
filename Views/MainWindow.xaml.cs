@@ -6,7 +6,7 @@ using AnotherGamepadPlus.Services;
 
 namespace AnotherGamepadPlus.Views
 {
-    public partial class MainWindow : Window
+    public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
     {
         private bool isPaused = false;
         private bool backPressedTime = false;
@@ -74,8 +74,13 @@ namespace AnotherGamepadPlus.Views
             SensitivitySlider.Value = _mouseService.Sensitivity;
 
             // 显示当前值的标签
-            DeadZoneValueLabel.Content = _mouseService.DeadZone.ToString("0.0");
-            SensitivityValueLabel.Content = _mouseService.Sensitivity.ToString("0");
+            DeadZoneValueLabel.Text = _mouseService.DeadZone.ToString("0.0");
+            SensitivityValueLabel.Text = _mouseService.Sensitivity.ToString("0");
+        }
+
+        private System.Windows.Media.Brush GetThemeBrush(string resourceKey, System.Windows.Media.Brush fallback)
+        {
+            return TryFindResource(resourceKey) as System.Windows.Media.Brush ?? fallback;
         }
 
         private void ShowBalloonTip(string message)
@@ -196,8 +201,10 @@ namespace AnotherGamepadPlus.Views
         void ChangePausedStatus()
         {
             isPaused = !isPaused;
-            PausedStatusLabel.Content = isPaused ? "Paused" : "Running";
-            PausedStatusLabel.Foreground = isPaused ? System.Windows.Media.Brushes.Orange : System.Windows.Media.Brushes.Blue;
+            PausedStatusLabel.Text = isPaused ? "Paused" : "Running";
+            PausedStatusLabel.Foreground = isPaused
+                ? GetThemeBrush("SystemFillColorCautionBrush", System.Windows.Media.Brushes.Orange)
+                : GetThemeBrush("SystemFillColorSuccessBrush", System.Windows.Media.Brushes.Blue);
             if (!isPaused)
             {
                 _controllerService.Vibrate(30000, 30000, 200);
@@ -247,8 +254,10 @@ namespace AnotherGamepadPlus.Views
             {
                 Dispatcher.InvokeAsync(() =>
                 {
-                    ControllerStatusLabel.Content = connected ? "Connected" : "Unconnected";
-                    ControllerStatusLabel.Foreground = connected ? System.Windows.Media.Brushes.Green : System.Windows.Media.Brushes.Red;
+                    ControllerStatusLabel.Text = connected ? "Connected" : "Unconnected";
+                    ControllerStatusLabel.Foreground = connected
+                        ? GetThemeBrush("SystemFillColorSuccessBrush", System.Windows.Media.Brushes.Green)
+                        : GetThemeBrush("SystemFillColorCriticalBrush", System.Windows.Media.Brushes.Red);
 
                     // 连接成功时震动提示
                     if (connected)
@@ -491,7 +500,7 @@ namespace AnotherGamepadPlus.Views
             {
                 Dispatcher.InvokeAsync(() =>
                 {
-                    CurrentScreenLabel.Content = screen.DeviceName;
+                    CurrentScreenLabel.Text = screen.DeviceName;
                 });
             };
         }
@@ -500,7 +509,7 @@ namespace AnotherGamepadPlus.Views
         {
             // 更新鼠标位置显示
             System.Drawing.Point pos = _mouseService.GetCurrentPosition();
-            MousePositionLabel.Content = $"({pos.X}, {pos.Y})";
+            MousePositionLabel.Text = $"({pos.X}, {pos.Y})";
         }
 
         private void SensitivitySlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
@@ -508,7 +517,7 @@ namespace AnotherGamepadPlus.Views
             if (_mouseService != null && SensitivityValueLabel != null)
             {
                 _mouseService.Sensitivity = MathF.Round((float)e.NewValue, 0);
-                SensitivityValueLabel.Content = _mouseService.Sensitivity.ToString("0");
+                SensitivityValueLabel.Text = _mouseService.Sensitivity.ToString("0");
             }
         }
 
@@ -517,7 +526,7 @@ namespace AnotherGamepadPlus.Views
             if (_mouseService != null && DeadZoneValueLabel != null)
             {
                 _mouseService.DeadZone = MathF.Round((float)e.NewValue, 1);
-                DeadZoneValueLabel.Content = _mouseService.DeadZone.ToString("0.0");
+                DeadZoneValueLabel.Text = _mouseService.DeadZone.ToString("0.0");
             }
         }
 

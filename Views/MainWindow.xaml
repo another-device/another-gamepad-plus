@@ -1,131 +1,184 @@
-﻿<Window x:Class="AnotherGamepadPlus.Views.MainWindow"
+﻿<ui:FluentWindow x:Class="AnotherGamepadPlus.Views.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
         xmlns:local="clr-namespace:AnotherGamepadPlus"
         mc:Ignorable="d"
-        Title="Another-Gamepad-Plus" Height="466" Width="500"
-        Closing="Window_Closing"
-        ResizeMode="NoResize">
-    <Grid Margin="10">
+        Title="Another-Gamepad-Plus"
+        Width="520" Height="700" MinWidth="420" MinHeight="520"
+        WindowStartupLocation="CenterScreen"
+        WindowBackdropType="Mica"
+        WindowCornerPreference="Round"
+        ExtendsContentIntoTitleBar="True"
+        FontFamily="Segoe UI Variable Text, Segoe UI"
+        Closing="Window_Closing">
+    <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto"/>
-            <ColumnDefinition Width="*"/>
-        </Grid.ColumnDefinitions>
 
-        <!-- 手柄连接状态 -->
-        <Label Grid.Row="0" Grid.Column="0" Content="Controller Status:" Margin="5"/>
-        <Label Grid.Row="0" Grid.Column="1" x:Name="ControllerStatusLabel" Content="Unconnected" Margin="5" Foreground="Red"/>
-        <Label Grid.Row="0" Grid.Column="1" x:Name="PausedStatusLabel" Content="Running" Margin="100 5" Foreground="Blue"/>
+        <ui:TitleBar Grid.Row="0"
+                     Title="{Binding Title, RelativeSource={RelativeSource AncestorType=ui:FluentWindow}}" />
 
-        <!-- 当前屏幕 -->
-        <Label Grid.Row="1" Grid.Column="0" Content="Current Screen:" Margin="5"/>
-        <Label Grid.Row="1" Grid.Column="1" x:Name="CurrentScreenLabel" Content="Unknown" Margin="5"/>
+        <ScrollViewer Grid.Row="1" Padding="24,8,24,24" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
 
-        <!-- 鼠标位置 -->
-        <Label Grid.Row="2" Grid.Column="0" Content="Mouse Position:" Margin="5"/>
-        <Label Grid.Row="2" Grid.Column="1" x:Name="MousePositionLabel" Content="(0, 0)" Margin="5"/>
+                <!-- Status -->
+                <ui:Card Padding="20" Margin="0,0,0,12">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
 
-        <!-- 灵敏度设置 -->
-        <Label Grid.Row="3" Grid.Column="0" Content="Sensitivity:" Margin="5"/>
-        <StackPanel Grid.Row="3" Grid.Column="1" Orientation="Horizontal" Margin="5">
-            <Slider x:Name="SensitivitySlider" Minimum="3" Maximum="30" Value="10" Width="200" 
-                    ValueChanged="SensitivitySlider_ValueChanged"/>
-            <Label x:Name="SensitivityValueLabel" Content="10" Width="50" HorizontalAlignment="Center"/>
-        </StackPanel>
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Controller"
+                                   Margin="0,0,16,8"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                        <TextBlock Grid.Row="0" Grid.Column="1" x:Name="ControllerStatusLabel"
+                                   Text="Unconnected"
+                                   Margin="0,0,0,8" HorizontalAlignment="Right"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource SystemFillColorCriticalBrush}"/>
 
-        <!-- 死区设置 -->
-        <Label Grid.Row="4" Grid.Column="0" Content="Joystick Deadzone:" Margin="5"/>
-        <StackPanel Grid.Row="4" Grid.Column="1" Orientation="Horizontal" Margin="5">
-            <Slider x:Name="DeadZoneSlider" Minimum="0.1" Maximum="0.5" Value="0.1" Width="200"
-                    ValueChanged="DeadZoneSlider_ValueChanged"/>
-            <Label x:Name="DeadZoneValueLabel" Content="0.1" Width="50" HorizontalAlignment="Center"/>
-        </StackPanel>
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Mode"
+                                   Margin="0,0,16,8"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                        <TextBlock Grid.Row="1" Grid.Column="1" x:Name="PausedStatusLabel"
+                                   Text="Running"
+                                   Margin="0,0,0,8" HorizontalAlignment="Right"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource SystemFillColorSuccessBrush}"/>
 
-        <!-- 操作说明 -->
-        <GroupBox Grid.Row="5" Grid.ColumnSpan="2" Header="Operating Instruction" Margin="5">
-            <Grid Margin="5">
-                <!-- 定义两列：操作项和说明 -->
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" MinWidth="180"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-                
-                <!-- 行定义 - 自动适应高度以适应内容 -->
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Current screen"
+                                   Margin="0,0,16,8"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                        <TextBlock Grid.Row="2" Grid.Column="1" x:Name="CurrentScreenLabel"
+                                   Text="Unknown"
+                                   Margin="0,0,0,8" HorizontalAlignment="Right"
+                                   TextTrimming="CharacterEllipsis"/>
 
-                <!-- 左摇杆 -->
-                <TextBlock Grid.Row="0" Grid.Column="0" Text="Joystick:" FontWeight="Bold"/>
-                <TextBlock Grid.Row="0" Grid.Column="1" Text="Controls mouse movement"/>
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Mouse position"
+                                   Margin="0,0,16,0"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                        <TextBlock Grid.Row="3" Grid.Column="1" x:Name="MousePositionLabel"
+                                   Text="(0, 0)"
+                                   HorizontalAlignment="Right"
+                                   FontFamily="Consolas, Cascadia Mono, monospace"/>
+                    </Grid>
+                </ui:Card>
 
-                <!-- A键/L键 -->
-                <TextBlock Grid.Row="1" Grid.Column="0" Text="A Button / Press Joystick:" FontWeight="Bold"/>
-                <TextBlock Grid.Row="1" Grid.Column="1" Text="Left mouse click"/>
+                <!-- Pointer settings -->
+                <ui:Card Padding="20" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="Pointer"
+                                   FontSize="15" FontWeight="SemiBold"/>
+                        <TextBlock Text="Tune how the sticks move the cursor."
+                                   Margin="0,2,0,16" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
 
-                <!-- B键 -->
-                <TextBlock Grid.Row="2" Grid.Column="0" Text="B Button:" FontWeight="Bold"/>
-                <TextBlock Grid.Row="2" Grid.Column="1" Text="Right mouse click"/>
+                        <Grid>
+                            <TextBlock Text="Sensitivity"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                            <TextBlock x:Name="SensitivityValueLabel" Text="10"
+                                       HorizontalAlignment="Right"/>
+                        </Grid>
+                        <Slider x:Name="SensitivitySlider"
+                                Minimum="3" Maximum="30" Value="10"
+                                Margin="0,4,0,16"
+                                ValueChanged="SensitivitySlider_ValueChanged"/>
 
-                <!-- X键 -->
-                <TextBlock Grid.Row="3" Grid.Column="0" Text="X Button:" FontWeight="Bold"/>
-                <TextBlock Grid.Row="3" Grid.Column="1" Text="Middle mouse click"/>
+                        <Grid>
+                            <TextBlock Text="Joystick deadzone"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                            <TextBlock x:Name="DeadZoneValueLabel" Text="0.1"
+                                       HorizontalAlignment="Right"/>
+                        </Grid>
+                        <Slider x:Name="DeadZoneSlider"
+                                Minimum="0.1" Maximum="0.5" Value="0.1"
+                                Margin="0,4,0,0"
+                                ValueChanged="DeadZoneSlider_ValueChanged"/>
+                    </StackPanel>
+                </ui:Card>
 
-                <!-- 左肩键(LB) -->
-                <TextBlock Grid.Row="4" Grid.Column="0" Text="Hold Left Shoulder (LB):" FontWeight="Bold"/>
-                <TextBlock Grid.Row="4" Grid.Column="1" Text="Precision mode"/>
+                <!-- Default controls -->
+                <ui:Card Padding="20" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="Default controls"
+                                   FontSize="15" FontWeight="SemiBold"/>
+                        <TextBlock Text="Built-in mapping. Override any input with a Lua script."
+                                   Margin="0,2,0,16" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
 
-                <!-- 右肩键(RB) -->
-                <TextBlock Grid.Row="5" Grid.Column="0" Text="Hold Right Shoulder (RB):" FontWeight="Bold"/>
-                <TextBlock Grid.Row="5" Grid.Column="1" Text="Fast mode"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" MinWidth="190"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
 
-                <!-- 左扳机键(LT) -->
-                <TextBlock Grid.Row="6" Grid.Column="0" Text="Left Trigger (LT):" FontWeight="Bold"/>
-                <TextBlock Grid.Row="6" Grid.Column="1" Text="Mouse wheel scroll up"/>
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Left stick" FontWeight="SemiBold" Margin="0,0,12,6"/>
+                            <TextBlock Grid.Row="0" Grid.Column="1" Text="Move mouse" Margin="0,0,0,6"/>
 
-                <!-- 右扳机键(RT) -->
-                <TextBlock Grid.Row="7" Grid.Column="0" Text="Right Trigger (RT):" FontWeight="Bold"/>
-                <TextBlock Grid.Row="7" Grid.Column="1" Text="Mouse wheel scroll down"/>
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="A / Left stick click" FontWeight="SemiBold" Margin="0,0,12,6"/>
+                            <TextBlock Grid.Row="1" Grid.Column="1" Text="Left click" Margin="0,0,0,6"/>
 
-                <!-- Start + Back 键 -->
-                <TextBlock Grid.Row="8" Grid.Column="0" Text="Back Button + Start Button:" FontWeight="Bold"/>
-                <TextBlock Grid.Row="8" Grid.Column="1" Text="Pause / Resume"/>
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="B" FontWeight="SemiBold" Margin="0,0,12,6"/>
+                            <TextBlock Grid.Row="2" Grid.Column="1" Text="Right click" Margin="0,0,0,6"/>
 
-                <!-- 十字键 -->
-                <TextBlock Grid.Row="9" Grid.Column="0" Text="DPad" FontWeight="Bold"/>
-                <TextBlock Grid.Row="9" Grid.Column="1" Text="Arrow Keys"/>
-            </Grid>
-        </GroupBox>
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="X" FontWeight="SemiBold" Margin="0,0,12,6"/>
+                            <TextBlock Grid.Row="3" Grid.Column="1" Text="Middle click" Margin="0,0,0,6"/>
 
-        <!-- Github Info -->
-        <Label Grid.Row="6" Grid.Column="0" Content="Project Info:" Margin="5" Foreground="Green"/>
-        <TextBlock Grid.Row="6" Grid.Column="1" Margin="5" Foreground="Green">
-            <Hyperlink NavigateUri="https://github.com/hua-zhi-wan/another-gamepad-plus" 
-                    RequestNavigate="Hyperlink_RequestNavigate"
-                    Foreground="Green">
-                hua-zhi-wan/another-gamepad-plus@github
-            </Hyperlink>
-        </TextBlock>
+                            <TextBlock Grid.Row="4" Grid.Column="0" Text="Hold LB" FontWeight="SemiBold" Margin="0,0,12,6"/>
+                            <TextBlock Grid.Row="4" Grid.Column="1" Text="Precision mode" Margin="0,0,0,6"/>
 
+                            <TextBlock Grid.Row="5" Grid.Column="0" Text="Hold RB" FontWeight="SemiBold" Margin="0,0,12,6"/>
+                            <TextBlock Grid.Row="5" Grid.Column="1" Text="Fast mode" Margin="0,0,0,6"/>
+
+                            <TextBlock Grid.Row="6" Grid.Column="0" Text="LT / RT" FontWeight="SemiBold" Margin="0,0,12,6"/>
+                            <TextBlock Grid.Row="6" Grid.Column="1" Text="Scroll wheel" Margin="0,0,0,6"/>
+
+                            <TextBlock Grid.Row="7" Grid.Column="0" Text="Back + Start" FontWeight="SemiBold" Margin="0,0,12,6"/>
+                            <TextBlock Grid.Row="7" Grid.Column="1" Text="Pause / resume" Margin="0,0,0,6"/>
+
+                            <TextBlock Grid.Row="8" Grid.Column="0" Text="DPad" FontWeight="SemiBold" Margin="0,0,12,6"/>
+                            <TextBlock Grid.Row="8" Grid.Column="1" Text="Arrow keys" Margin="0,0,0,6"/>
+
+                            <TextBlock Grid.Row="9" Grid.Column="0" Text="Y" FontWeight="SemiBold" Margin="0,0,12,0"/>
+                            <TextBlock Grid.Row="9" Grid.Column="1" Text="Free for Lua scripts"/>
+                        </Grid>
+                    </StackPanel>
+                </ui:Card>
+
+                <!-- Project link -->
+                <TextBlock Margin="4,4,0,0"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                    Project info:
+                    <Hyperlink NavigateUri="https://github.com/hua-zhi-wan/another-gamepad-plus"
+                               RequestNavigate="Hyperlink_RequestNavigate"
+                               Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}">hua-zhi-wan/another-gamepad-plus@github</Hyperlink>
+                </TextBlock>
+
+            </StackPanel>
+        </ScrollViewer>
     </Grid>
-</Window>
+</ui:FluentWindow>
