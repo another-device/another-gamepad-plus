@@ -4,13 +4,14 @@ Another Gamepad Plus lets you replace its built-in input mapping with your own L
 
 ## 1. Where scripts live
 
-- Put your `.lua` files in the **same folder as the executable** (during development: `bin\Debug\net8.0-windows\`).
-- Only `.lua` files in that folder are loaded (no sub-folders).
+- Put your `.lua` files in the **`Profiles` folder next to the executable** (during development: `bin\Debug\net8.0-windows\Profiles\`). The app creates the folder automatically on first start.
+- Only `.lua` files directly inside that folder are loaded (no sub-folders).
 - At startup the app runs with **Default** behavior (no script).
-- Open the tray icon menu and click **Change Layout** to load the next script (files are read in alphabetical order). After the last file it goes back to Default and starts over.
-- Every layout switch creates a fresh Lua state: all global variables are reset, so scripts do not share state.
+- Open the tray icon menu and use the **Profiles** submenu to pick a profile. It lists every `.lua` file (by file name) plus **Default** (no script), and the active one is checked. The folder is re-scanned every time the menu opens, so new files appear without restarting.
+- **Open profiles folder** is the last entry of the same submenu and opens the folder in Explorer.
+- Every profile switch creates a fresh Lua state: all global variables are reset, so scripts do not share state.
 
-To test changes, edit your file and click **Change Layout** until the app cycles back to it (it is reloaded from disk each time).
+To test changes, edit your file and select it again from **Profiles** (it is reloaded from disk each time), or pick **Default** and then your file.
 
 ## 2. How callbacks work
 
@@ -108,11 +109,11 @@ Tip: there is no script console, so use `Controller:Vibrate(...)` as a quick "th
 
 ## 4. Complete example
 
-Save this as `my_layout.lua` next to `agp.exe`, then select it from **Change Layout**.
+Save this as `my_profile.lua` inside the `Profiles` folder, then select it from the **Profiles** submenu.
 
 ```lua
 -- ============================================================
--- Example layout: WASD on the left stick, custom mouse buttons,
+-- Example profile: WASD on the left stick, custom mouse buttons,
 -- mouse look on the right stick, trigger scrolling.
 -- Any callback you do NOT define keeps its default behavior.
 -- ============================================================
@@ -202,4 +203,4 @@ end
 - Defining a callback **disables the default** for that input; recreate the behavior yourself if you still want it.
 - A runtime error inside a callback is not caught by the app. Keep callbacks small and test them one by one.
 - Stick callbacks run at ~100 Hz. Store state in variables instead of doing heavy work; use a threshold (e.g. `0.5`) to avoid jitter.
-- Layout switching reloads the Lua state, so variables do not carry over between scripts.
+- Profile switching reloads the Lua state, so variables do not carry over between scripts.

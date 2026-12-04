@@ -1,38 +1,84 @@
-using NLua;
+﻿using NLua;
 using System.IO;
 
 namespace AnotherGamepadPlus.Services
 {
     public class LuaScriptService
     {
+        private const string DefaultProfileName = "Default";
+
+        private readonly string _profilesDirectory;
+        private readonly MouseService _mouseService;
+        private readonly KeyboardService _keyboardService;
+        private readonly ControllerService _controllerService;
+
         private Lua _lua;
-        private readonly string[] _scriptPaths;
-        private int scriptIndex;
-        private MouseService _mouseService;
-        private KeyboardService _keyboardService;
-        private ControllerService _controllerService;
+        private string[] _profileFiles = Array.Empty<string>();
+        private string _currentProfilePath;
 
-        public string LayoutName
-        {
-            get
-            {
-                if (scriptIndex == _scriptPaths.Length) return "Default";
-                return _scriptPaths[scriptIndex];
-            }
-        }
+        /// <summary>Folder scanned for *.lua profile files.</summary>
+        public string ProfilesDirectory => _profilesDirectory;
 
-        public LuaScriptService(MouseService mouseService, KeyboardService keyboardService, ControllerService controllerService, string scriptPath = ".")
+        /// <summary>Full paths of the currently known profile files.</summary>
+        public IReadOnlyList<string> ProfileFiles => _profileFiles;
+
+        /// <summary>File name without extension, or "Default" when no script is active.</summary>
+        public string ProfileName => _currentProfilePath == null
+            ? DefaultProfileName
+            : Path.GetFileNameWithoutExtension(_currentProfilePath);
+
+        public LuaScriptService(MouseService mouseService, KeyboardService keyboardService, ControllerService controllerService, string profilesPath = "Profiles")
         {
             _mouseService = mouseService;
             _keyboardService = keyboardService;
             _controllerService = controllerService;
 
-            // 扫描scriptPath目录下的所有.lua文件
-            var directory = Path.Combine(AppContext.BaseDirectory, scriptPath);
-            _scriptPaths = Directory.GetFiles(directory, "*.lua");
+            _profilesDirectory = Path.Combine(AppContext.BaseDirectory, profilesPath);
+            Directory.CreateDirectory(_profilesDirectory);
 
-            scriptIndex = _scriptPaths.Length - 1;
-            ApplyNextLayout();
+            RefreshProfiles();
+
+            // Start with the built-in behavior (no script)
+            SelectProfile(DefaultProfileName);
+        }
+
+        /// <summary>Re-scans the profiles folder so newly added files appear without restarting.</summary>
+        public void RefreshProfiles()
+        {
+            if (!Directory.Exists(_profilesDirectory))
+            {
+                _profileFiles = Array.Empty<string>();
+                return;
+            }
+
+            _profileFiles = Directory.GetFiles(_profilesDirectory, "*.lua")
+                .OrderBy(path => path, StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+        }
+
+        /// <summary>
+        /// Switches to the given profile (file name without extension, or "Default").
+        /// Always creates a fresh Lua state, so scripts do not share state.
+        /// </summary>
+        public bool SelectProfile(string profileName)
+        {
+            InitState();
+            _currentProfilePath = null;
+
+            if (string.IsNullOrEmpty(profileName) ||
+                string.Equals(profileName, DefaultProfileName, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+
+            string profilePath = _profileFiles.FirstOrDefault(path =>
+                string.Equals(Path.GetFileNameWithoutExtension(path), profileName, StringComparison.OrdinalIgnoreCase));
+
+            if (profilePath == null) return false;
+            if (!LoadScript(profilePath)) return false;
+
+            _currentProfilePath = profilePath;
+            return true;
         }
 
         private void InitState()
@@ -45,27 +91,13 @@ namespace AnotherGamepadPlus.Services
             _lua["Controller"] = _controllerService;
         }
 
-        public void ApplyNextLayout()
-        {
-            InitState();
-            scriptIndex += 1;
-            if (scriptIndex > _scriptPaths.Length)
-            {
-                scriptIndex = 0;
-            }
-
-            if (scriptIndex < _scriptPaths.Length && scriptIndex >= 0)
-            {
-                LoadScript(_scriptPaths[scriptIndex]);
-            }
-        }
-
-
         public bool ReloadScript()
         {
-            return LoadScript(_scriptPaths[scriptIndex]);
-        }
+            if (_currentProfilePath == null) return true;
 
+            InitState();
+            return LoadScript(_currentProfilePath);
+        }
 
         // 加载/重新加载Lua脚本
         public bool LoadScript(string scriptPath)

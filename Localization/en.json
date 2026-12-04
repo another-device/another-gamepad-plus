@@ -2,11 +2,14 @@
   "_name": "English",
   "menuShowHide": "Show / Hide to Tray",
   "menuPauseResume": "Pause / Resume",
-  "menuChangeLayout": "Change Layout",
+  "menuProfiles": "Profiles",
+  "profilesDefault": "Default",
+  "profilesOpenFolder": "Open profiles folder",
   "menuLanguage": "Language",
   "menuExit": "Exit",
 
-  "balloonScriptLoaded": "Script '{0}' is loaded successfully.",
+  "balloonProfileLoaded": "Profile '{0}' is loaded successfully.",
+  "balloonProfileFailed": "Failed to load profile '{0}'.",
 
   "statusController": "Controller",
   "statusConnected": "Connected",

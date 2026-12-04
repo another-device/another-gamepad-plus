@@ -2,11 +2,14 @@
   "_name": "简体中文",
   "menuShowHide": "显示 / 隐藏到托盘",
   "menuPauseResume": "暂停 / 继续",
-  "menuChangeLayout": "切换布局",
+  "menuProfiles": "方案",
+  "profilesDefault": "默认",
+  "profilesOpenFolder": "打开方案文件夹",
   "menuLanguage": "语言",
   "menuExit": "退出",
 
-  "balloonScriptLoaded": "脚本“{0}”加载成功。",
+  "balloonProfileLoaded": "方案“{0}”加载成功。",
+  "balloonProfileFailed": "方案“{0}”加载失败。",
 
   "statusController": "控制器",
   "statusConnected": "已连接",

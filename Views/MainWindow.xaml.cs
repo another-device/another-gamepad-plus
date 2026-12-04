@@ -1,3 +1,4 @@
+using System.IO;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
@@ -41,7 +42,6 @@ namespace AnotherGamepadPlus.Views
                 // 允许显示托盘图标
                 Visible = true
             };
-            InitializeNotifyIcon();
 
             // 初始化服务
             _screenService = new ScreenService();
@@ -49,6 +49,9 @@ namespace AnotherGamepadPlus.Views
             _keyboardService = new KeyboardService();
             _controllerService = new ControllerService();
             _luaService = new LuaScriptService(_mouseService, _keyboardService, _controllerService);
+
+            // 托盘菜单依赖 _luaService，因此放在服务初始化之后
+            InitializeNotifyIcon();
 
             // 初始化定时器用于更新鼠标位置显示
             _mousePositionTimer = new DispatcherTimer
@@ -127,14 +130,11 @@ namespace AnotherGamepadPlus.Views
             pauseItem.Click += PauseItem_Click;
             contextMenu.Items.Add(pauseItem);
 
-            // 添加"重新加载Lua脚本"菜单项
-            var changeLayout = new ToolStripMenuItem(loc.Get("menuChangeLayout"));
-            changeLayout.Click += (object sender, EventArgs e) =>
-            {
-                _luaService.ApplyNextLayout();
-                ShowBalloonTip(loc.Format("balloonScriptLoaded", _luaService.LayoutName));
-            };
-            contextMenu.Items.Add(changeLayout);
+            // 方案子菜单（每次打开菜单时重新扫描脚本目录）
+            var profilesMenu = new ToolStripMenuItem(loc.Get("menuProfiles"));
+            contextMenu.Items.Add(profilesMenu);
+            PopulateProfilesMenu(profilesMenu);
+            contextMenu.Opening += (sender, e) => PopulateProfilesMenu(profilesMenu);
 
             // 添加语言子菜单
             var languageMenu = new ToolStripMenuItem(loc.Get("menuLanguage"));
@@ -156,6 +156,63 @@ namespace AnotherGamepadPlus.Views
             contextMenu.Items.Add(exitItem);
 
             return contextMenu;
+        }
+
+        private void PopulateProfilesMenu(ToolStripMenuItem profilesMenu)
+        {
+            var loc = LocalizationManager.Instance;
+
+            // 重新扫描，支持运行中新增/删除 .lua 文件
+            _luaService.RefreshProfiles();
+
+            profilesMenu.DropDownItems.Clear();
+
+            var defaultItem = new ToolStripMenuItem(loc.Get("profilesDefault"))
+            {
+                Checked = string.Equals(_luaService.ProfileName, "Default", StringComparison.OrdinalIgnoreCase)
+            };
+            defaultItem.Click += (object sender, EventArgs e) => SelectProfile("Default");
+            profilesMenu.DropDownItems.Add(defaultItem);
+
+            foreach (string profilePath in _luaService.ProfileFiles)
+            {
+                string profileName = Path.GetFileNameWithoutExtension(profilePath);
+                var profileItem = new ToolStripMenuItem(profileName)
+                {
+                    Checked = string.Equals(_luaService.ProfileName, profileName, StringComparison.OrdinalIgnoreCase)
+                };
+                profileItem.Click += (object sender, EventArgs e) => SelectProfile(profileName);
+                profilesMenu.DropDownItems.Add(profileItem);
+            }
+
+            profilesMenu.DropDownItems.Add(new ToolStripSeparator());
+
+            var openFolderItem = new ToolStripMenuItem(loc.Get("profilesOpenFolder"));
+            openFolderItem.Click += (object sender, EventArgs e) => OpenProfilesFolder();
+            profilesMenu.DropDownItems.Add(openFolderItem);
+        }
+
+        private void SelectProfile(string profileName)
+        {
+            var loc = LocalizationManager.Instance;
+
+            if (_luaService.SelectProfile(profileName))
+            {
+                ShowBalloonTip(loc.Format("balloonProfileLoaded", _luaService.ProfileName));
+            }
+            else
+            {
+                ShowBalloonTip(loc.Format("balloonProfileFailed", profileName));
+            }
+        }
+
+        private void OpenProfilesFolder()
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = _luaService.ProfilesDirectory,
+                UseShellExecute = true
+            });
         }
 
         private void RefreshLocalizedTexts()
