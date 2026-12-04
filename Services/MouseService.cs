@@ -10,6 +10,7 @@ namespace AnotherGamepadPlus.Services
         private Settings _settings;
         private float _sensitivity_factor = 1.0f;
         private Tuple<float, float> _mouse_move_buffer = new(0f, 0f);
+        private float _mouse_wheel_buffer = 0f;
 
         public float Sensitivity
         {
@@ -100,43 +101,49 @@ namespace AnotherGamepadPlus.Services
             NativeMethods.SendInput((uint)input.Length, input, Marshal.SizeOf(typeof(INPUT)));
         }
 
-        public static void LeftButtonDown()
+        public void LeftButtonDown()
         {
             SendMouseInput(MouseEventFlags.MOUSEEVENTF_LEFTDOWN);
         }
 
-        public static void LeftButtonUp()
+        public void LeftButtonUp()
         {
             SendMouseInput(MouseEventFlags.MOUSEEVENTF_LEFTUP);
         }
 
-        public static void RightButtonDown()
+        public void RightButtonDown()
         {
             SendMouseInput(MouseEventFlags.MOUSEEVENTF_RIGHTDOWN);
         }
 
-        public static void RightButtonUp()
+        public void RightButtonUp()
         {
             SendMouseInput(MouseEventFlags.MOUSEEVENTF_RIGHTUP);
         }
 
-        public static void MiddleButtonDown()
+        public void MiddleButtonDown()
         {
             SendMouseInput(MouseEventFlags.MOUSEEVENTF_MIDDLEDOWN);
         }
 
-        public static void MiddleButtonUp()
+        public void MiddleButtonUp()
         {
             SendMouseInput(MouseEventFlags.MOUSEEVENTF_MIDDLEUP);
         }
 
-        public static void ScrollWheel(int delta)
+        public void ScrollWheel(float delta)
         {
+            _mouse_wheel_buffer += delta;
             // 滚轮值以120为单位
-            SendMouseInput(MouseEventFlags.MOUSEEVENTF_WHEEL, (uint)delta);
+            while (Math.Abs(_mouse_wheel_buffer) > 120)
+            {
+                int val = 120 * Math.Sign(_mouse_wheel_buffer);
+                SendMouseInput(MouseEventFlags.MOUSEEVENTF_WHEEL, (uint)val);
+                _mouse_wheel_buffer -= val;
+            }
         }
 
-        public static Point GetCurrentPosition()
+        public Point GetCurrentPosition()
         {
             return Cursor.Position;
         }

@@ -12,7 +12,8 @@ namespace AnotherGamepadPlus.Services
 
         // 事件定义
         public event Action<bool> ConnectionStatusChanged;
-        public event Action<float, float> StickMoved;
+        public event Action<float, float> LStickMoved;
+        public event Action<float, float> RStickMoved;
         public event Action<byte> LeftTriggerChanged;
         public event Action<byte> RightTriggerChanged;
         public event Action<bool> StartButtonStateChanged;
@@ -107,12 +108,12 @@ namespace AnotherGamepadPlus.Services
                     // 处理左摇杆
                     var lx = NormalizeThumbValue(state.Gamepad.sThumbLX);
                     var ly = NormalizeThumbValue(state.Gamepad.sThumbLY);
-                    StickMoved?.Invoke(lx, ly);
+                    LStickMoved?.Invoke(lx, ly);
 
                     // 处理右摇杆
                     var rx = NormalizeThumbValue(state.Gamepad.sThumbRX);
                     var ry = NormalizeThumbValue(state.Gamepad.sThumbRY);
-                    StickMoved?.Invoke(rx, ry);
+                    RStickMoved?.Invoke(rx, ry);
 
                     // 处理扳机键
                     LeftTriggerChanged?.Invoke(state.Gamepad.bLeftTrigger);

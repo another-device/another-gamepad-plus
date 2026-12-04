@@ -78,6 +78,11 @@ namespace AnotherGamepadPlus.Views
             SensitivityValueLabel.Content = _mouseService.Sensitivity.ToString("0");
         }
 
+        private void ShowBalloonTip(string message)
+        {
+            _notifyIcon.ShowBalloonTip(0, "AGP", message, ToolTipIcon.None);
+        }
+
         private void InitializeNotifyIcon()
         {
 
@@ -100,15 +105,13 @@ namespace AnotherGamepadPlus.Views
             contextMenu.Items.Add(exitItem);
 
             // 添加"重新加载Lua脚本"菜单项
-            var reloadLua = new ToolStripMenuItem("Reload Lua Script");
-            reloadLua.Click += (object sender, EventArgs e) =>
+            var changeLayout = new ToolStripMenuItem("Change Layout");
+            changeLayout.Click += (object sender, EventArgs e) =>
             {
-                if (_luaService.LoadScript())
-                {
-                    _notifyIcon.ShowBalloonTip(0, "AGP", "Script is reloaded successfully.", ToolTipIcon.None);
-                }
+                _luaService.ApplyNextLayout();
+                ShowBalloonTip($"Script '{_luaService.LayoutName}' is loaded successfully.");
             };
-            contextMenu.Items.Add(reloadLua);
+            contextMenu.Items.Add(changeLayout);
 
             // 关联右键菜单
             _notifyIcon.ContextMenuStrip = contextMenu;
@@ -256,17 +259,30 @@ namespace AnotherGamepadPlus.Views
             };
 
             // 摇杆移动
-            _controllerService.StickMoved += (x, y) =>
+            _controllerService.LStickMoved += (x, y) =>
             {
                 Dispatcher.InvokeAsync(() =>
                 {
                     if (!isPaused)
-                        if (_luaService.InvokeStickCallback(x, y)) return;
-                    _mouseService.MoveMouse(x, y);
+                    {
+                        if (_luaService.InvokeLStickCallback(x, y)) { return; }
+                        _mouseService.MoveMouse(x, y);
+                    }
+                });
+            };
+            _controllerService.RStickMoved += (x, y) =>
+            {
+                Dispatcher.InvokeAsync(() =>
+                {
+                    if (!isPaused)
+                    {
+                        if (_luaService.InvokeRStickCallback(x, y)) { return; }
+                        _mouseService.MoveMouse(x, y);
+                    }
                 });
             };
 
-            int triggerThreshold = 20;
+            int triggerThreshold = 0;
 
             // 左扳机键 (滚轮上)
             _controllerService.LeftTriggerChanged += (value) =>
@@ -276,7 +292,7 @@ namespace AnotherGamepadPlus.Views
                     if (!isPaused && value > triggerThreshold)
                     {
                         if (_luaService.InvokeTriggerCallback("OnLeftTrigger", value)) return;
-                        MouseService.ScrollWheel((int)MathTool.MapValueClamped(value, triggerThreshold, 255f, 0f, 20f)); // 上滚
+                        _mouseService.ScrollWheel(MathTool.MapValueClamped(value, triggerThreshold, 255f, 0f, 40f)); // 上滚
                     }
                 });
             };
@@ -289,7 +305,7 @@ namespace AnotherGamepadPlus.Views
                     if (!isPaused && value > triggerThreshold)
                     {
                         if (_luaService.InvokeTriggerCallback("OnRightTrigger", value)) return;
-                        MouseService.ScrollWheel(-(int)MathTool.MapValueClamped(value, triggerThreshold, 255f, 0f, 20f)); // 下滚
+                        _mouseService.ScrollWheel(-MathTool.MapValueClamped(value, triggerThreshold, 255f, 0f, 40f)); // 下滚
                     }
                 });
             };
@@ -303,9 +319,9 @@ namespace AnotherGamepadPlus.Views
                     {
                         if (_luaService.InvokeButtonCallback("OnAButton", pressed)) return;
                         if (pressed)
-                            MouseService.LeftButtonDown();
+                            _mouseService.LeftButtonDown();
                         else
-                            MouseService.LeftButtonUp();
+                            _mouseService.LeftButtonUp();
                     }
                 });
             };
@@ -319,9 +335,9 @@ namespace AnotherGamepadPlus.Views
                     {
                         if (_luaService.InvokeButtonCallback("OnLButton", pressed)) return;
                         if (pressed)
-                            MouseService.LeftButtonDown();
+                            _mouseService.LeftButtonDown();
                         else
-                            MouseService.LeftButtonUp();
+                            _mouseService.LeftButtonUp();
                     }
                 });
             };
@@ -335,9 +351,9 @@ namespace AnotherGamepadPlus.Views
                     {
                         if (_luaService.InvokeButtonCallback("OnRButton", pressed)) return;
                         if (pressed)
-                            MouseService.LeftButtonDown();
+                            _mouseService.LeftButtonDown();
                         else
-                            MouseService.LeftButtonUp();
+                            _mouseService.LeftButtonUp();
                     }
                 });
             };
@@ -351,9 +367,9 @@ namespace AnotherGamepadPlus.Views
                     {
                         if (_luaService.InvokeButtonCallback("OnBButton", pressed)) return;
                         if (pressed)
-                            MouseService.RightButtonDown();
+                            _mouseService.RightButtonDown();
                         else
-                            MouseService.RightButtonUp();
+                            _mouseService.RightButtonUp();
                     }
                 });
             };
@@ -367,9 +383,9 @@ namespace AnotherGamepadPlus.Views
                     {
                         if (_luaService.InvokeButtonCallback("OnXButton", pressed)) return;
                         if (pressed)
-                            MouseService.MiddleButtonDown();
+                            _mouseService.MiddleButtonDown();
                         else
-                            MouseService.MiddleButtonUp();
+                            _mouseService.MiddleButtonUp();
                     }
                 });
             };
@@ -483,7 +499,7 @@ namespace AnotherGamepadPlus.Views
         private void MousePositionTimer_Tick(object sender, EventArgs e)
         {
             // 更新鼠标位置显示
-            System.Drawing.Point pos = MouseService.GetCurrentPosition();
+            System.Drawing.Point pos = _mouseService.GetCurrentPosition();
             MousePositionLabel.Content = $"({pos.X}, {pos.Y})";
         }
 

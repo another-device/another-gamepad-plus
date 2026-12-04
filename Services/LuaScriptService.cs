@@ -5,33 +5,79 @@ namespace AnotherGamepadPlus.Services
 {
     public class LuaScriptService
     {
-        private readonly Lua _lua;
-        private readonly string _scriptPath;
+        private Lua _lua;
+        private readonly string[] _scriptPaths;
+        private int scriptIndex;
+        private MouseService _mouseService;
+        private KeyboardService _keyboardService;
+        private ControllerService _controllerService;
 
-        public LuaScriptService(MouseService mouseService, KeyboardService keyboardService, ControllerService controllerService, string scriptPath = "config.lua")
+        public string LayoutName
         {
-            _lua = new Lua();
-            _scriptPath = Path.Combine(AppContext.BaseDirectory, scriptPath);
-
-            // 注册C#服务到Lua环境
-            _lua["MouseService"] = mouseService;
-            _lua["KeyboardService"] = keyboardService;
-            _lua["ControllerService"] = controllerService;
-
-            LoadScript();
+            get
+            {
+                if (scriptIndex == _scriptPaths.Length) return "Default";
+                return _scriptPaths[scriptIndex];
+            }
         }
 
-        // 加载/重新加载Lua脚本
-        public bool LoadScript()
+        public LuaScriptService(MouseService mouseService, KeyboardService keyboardService, ControllerService controllerService, string scriptPath = ".")
         {
-            if (File.Exists(_scriptPath))
+            _mouseService = mouseService;
+            _keyboardService = keyboardService;
+            _controllerService = controllerService;
+
+            // 扫描scriptPath目录下的所有.lua文件
+            var directory = Path.Combine(AppContext.BaseDirectory, scriptPath);
+            _scriptPaths = Directory.GetFiles(directory, "*.lua");
+
+            scriptIndex = _scriptPaths.Length - 1;
+            ApplyNextLayout();
+        }
+
+        private void InitState()
+        {
+            _lua = new Lua();
+
+            // 注册C#服务到Lua环境
+            _lua["Mouse"] = _mouseService;
+            _lua["Keyboard"] = _keyboardService;
+            _lua["Controller"] = _controllerService;
+        }
+
+        public void ApplyNextLayout()
+        {
+            InitState();
+            scriptIndex += 1;
+            if (scriptIndex > _scriptPaths.Length)
+            {
+                scriptIndex = 0;
+            }
+
+            if (scriptIndex < _scriptPaths.Length && scriptIndex >= 0)
+            {
+                LoadScript(_scriptPaths[scriptIndex]);
+            }
+        }
+
+
+        public bool ReloadScript()
+        {
+            return LoadScript(_scriptPaths[scriptIndex]);
+        }
+
+
+        // 加载/重新加载Lua脚本
+        public bool LoadScript(string scriptPath)
+        {
+            if (File.Exists(scriptPath))
             {
                 try
                 {
-                    var results = _lua.DoFile(_scriptPath);
+                    var results = _lua.DoFile(scriptPath);
                     return true;
                 }
-                catch (Exception ex)
+                catch (NLua.Exceptions.LuaException ex)
                 {
                     Console.WriteLine($"Lua Exception: {ex.Message}");
                 }
@@ -51,9 +97,19 @@ namespace AnotherGamepadPlus.Services
         }
 
         // 执行摇杆事件的Lua回调
-        public bool InvokeStickCallback(float x, float y)
+        public bool InvokeLStickCallback(float x, float y)
         {
-            if (_lua["OnStickMoved"] is LuaFunction func)
+            if (_lua["OnLStickMoved"] is LuaFunction func)
+            {
+                func.Call(x, y);
+                return true;
+            }
+            return false;
+        }
+
+        public bool InvokeRStickCallback(float x, float y)
+        {
+            if (_lua["OnRStickMoved"] is LuaFunction func)
             {
                 func.Call(x, y);
                 return true;
