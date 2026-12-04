@@ -1,94 +1,93 @@
-# Another-Gamepad-Plus
+# Another Gamepad Plus
 
-![agp.webp](Resources/agp.webp)
+<p align="center">
+  <img src="Resources/agp.webp" width="96" alt="Another Gamepad Plus">
+</p>
 
-Turn your game controller into a mouse controller!
+<p align="center">
+  Use an Xbox-style controller as a mouse on Windows.
+</p>
 
-## Overview
+<p align="center">
+  <strong>English</strong> · <a href="readme.zh-CN.md">简体中文</a>
+</p>
 
-Another-Gamepad-Plus is a tool designed to bridge your gamepad and mouse functionality, allowing you to control your computer's mouse using your game controller. Whether you need an alternative input method or want to navigate your system more comfortably, this tool provides intuitive mapping between gamepad buttons/joysticks and mouse actions.
+<p align="center">
+  <a href="https://github.com/another-device/another-gamepad-plus/releases/latest"><img src="https://img.shields.io/github/v/release/another-device/another-gamepad-plus?label=release" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-0078D6" alt="Windows 10 / 11">
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/another-device/another-gamepad-plus" alt="MIT License"></a>
+</p>
 
-## Usage Guide
+Move the cursor with either analog stick, click with the face buttons, scroll with the triggers, and remap any input with Lua.
 
-### Basic Controls
+## Download
 
-- **Joystick**: Controls mouse movement
+**[Download the latest installer](https://github.com/another-device/another-gamepad-plus/releases/latest)** · [All releases](https://github.com/another-device/another-gamepad-plus/releases)
 
-- **A Button / Press Joystick**: Left mouse click
+- Windows 10 / 11, 64-bit
+- Xbox or XInput-compatible controller
+- Administrator rights, required for global mouse and keyboard input
 
-- **B Button**: Right mouse click
+Install, connect the controller, and launch the app. **Back + Start** pauses or resumes at any time.
 
-- **X Button**: Middle mouse click
+## Features
 
-- **Left Shoulder Button (LB)**: Hold to enable _Precision Mode_ (slower, more accurate movement)
+- **Cursor control** — either analog stick, with adjustable sensitivity and deadzone
+- **Precision and fast modes** — hold LB for 1/3 speed, RB for 3x speed
+- **Clicks and scrolling** — A/B/X, L3/R3, and both triggers
+- **Lua profiles** — remap buttons, sticks, and triggers with per-profile state
+- **Tray-first workflow** — pause, switch profiles, change language or theme, hide the window
+- **Light and dark themes** — plus English and Chinese UI
 
-- **Right Shoulder Button (RB)**: Hold to enable _Fast Mode_ (faster movement)
+## Default controls
 
-- **Left Trigger (LT)**: Mouse wheel scroll up
+| Input | Action |
+| --- | --- |
+| Left / right stick | Move cursor |
+| A / L3 / R3 | Left click |
+| B | Right click |
+| X | Middle click |
+| LB (hold) | Precision mode (1/3 speed) |
+| RB (hold) | Fast mode (3x speed) |
+| LT / RT | Scroll up / down |
+| D-pad | Arrow keys |
+| Back + Start | Pause / resume |
+| Y | Free for Lua |
 
-- **Right Trigger (RT)**: Mouse wheel scroll down
+## Lua scripting
 
-- **Back Button + Start Button**: Pause / Resume
+Profiles are plain `.lua` files stored in `%APPDATA%\AnotherGamepadPlus\Profiles`. Select one in Settings or from the tray menu. Defining a callback such as `OnAButton` replaces the default behavior, and each profile runs in its own Lua state.
 
-- **DPad**: Arrow Keys
+See [LUA_SCRIPTING.md](LUA_SCRIPTING.md) for the full API and examples.
 
-### Customization
+## Development
 
-The tool supports adjustments for:
-
-- **Sensitivity**: Tweak the responsiveness of mouse movement to match your preference.
-
-- **Deadzone**: Adjust the deadzone of the joystick to avoid unintended cursor movement.
-
-## Building & Packaging
-
-One-time prerequisite: [Inno Setup](https://jrsoftware.org/isinfo.php) 6.3 or newer.
+Requires the .NET 8 SDK. Packaging also requires [Inno Setup](https://jrsoftware.org/isinfo.php) 6.3 or newer:
 
 ```powershell
 winget install JRSoftware.InnoSetup
 ```
 
-To build the installer, run this from the repository root:
-
-```powershell
-.\pack.cmd
-```
-
-The script reads `<Version>` from `agp.csproj`, publishes the app to `artifacts\publish`, and writes the installer to `artifacts\installer\agp-setup-<version>.exe`.
-
-Options (passed through `pack.cmd`):
-
-- `-FrameworkDependent` — smaller installer, but the user must install the .NET Desktop Runtime.
-- `-InnoCompiler <path>` — use a specific `ISCC.exe`.
-
-In VS Code, `Ctrl+Shift+B` runs the same packaging task.
-
-> Upgrading from the old MSI: uninstall it once manually first, because the Inno Setup installer uses a different product identity.
-
-### Running during development
-
-The app manifest requires administrator rights, so `dotnet run` from a normal terminal fails with error 740 (`ERROR_ELEVATION_REQUIRED`). Use:
+Run from source. The app manifest requires elevation, so plain `dotnet run` fails with error 740:
 
 ```powershell
 .\run.cmd
 ```
 
-It builds the Debug configuration and launches the executable elevated (UAC prompt). Alternatively, start your terminal/IDE as administrator and use `dotnet run` directly.
+Build the installer:
 
-## Project Structure
+```powershell
+.\pack.cmd
+```
 
-The repository includes the following key directories and files for development and deployment:
+`pack.cmd` reads `<Version>` from `agp.csproj` and writes `artifacts\installer\agp-setup-<version>.exe`. Pass `-FrameworkDependent` for a smaller installer that requires the .NET Desktop Runtime, or `-InnoCompiler <path>` to use a specific `ISCC.exe`. In VS Code, `Ctrl+Shift+B` runs the same packaging task.
 
-- `Helpers`: Utility classes and helper functions.
+> Upgrading from the old MSI? Uninstall it once first. The Inno Setup package uses a different product identity.
 
-- `Services`: Core service implementations for input handling.
+## License
 
-- `Views`: UI components and layout files.
+MIT. See [LICENSE](LICENSE).
 
-- `agp.csproj` / `agp.sln`: Project and solution files for build management.
+---
 
-## Notes
-
-For the latest updates and detailed setup instructions, refer to the project's source code and documentation.
-
-Enjoy seamless control with your gamepad! 🎮🖱️
+Found a bug or have an idea? [Open an issue](https://github.com/another-device/another-gamepad-plus/issues).

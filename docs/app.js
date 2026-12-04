@@ -5,7 +5,7 @@
   var themeToggle = document.getElementById('theme-toggle');
   var themeColor = document.querySelector('meta[name="theme-color"]');
   var systemTheme = window.matchMedia('(prefers-color-scheme: light)');
-  var REPO = 'hua-zhi-wan/another-gamepad-plus';
+  var REPO = 'another-device/another-gamepad-plus';
 
   function storedTheme() {
     try {
