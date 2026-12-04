@@ -1,0 +1,245 @@
+:root {
+  --theme-color: #6d8bff;
+}
+
+html,
+body {
+  font-family: "Inter", "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+}
+
+body {
+  background-color: #07090f;
+  background-image:
+    radial-gradient(900px 620px at 12% -12%, rgba(109, 139, 255, 0.12), transparent 62%),
+    radial-gradient(760px 520px at 92% -4%, rgba(110, 231, 168, 0.08), transparent 62%);
+  background-attachment: fixed;
+  color: #c3cce0;
+}
+
+#app {
+  color: #98a3ba;
+  font-size: 15px;
+}
+
+/* Sidebar */
+.sidebar {
+  background-color: #0b0f17;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 0 0 60px;
+}
+
+.sidebar > h1 {
+  margin: 0;
+  padding: 22px 20px 14px;
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: left;
+}
+
+.sidebar .app-name-link {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #eef2ff;
+  line-height: 1.3;
+}
+
+.sidebar .app-name img,
+.sidebar img.logo {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  vertical-align: middle;
+}
+
+.sidebar .sidebar-nav {
+  padding: 4px 20px 40px;
+  line-height: 1.9;
+}
+
+.sidebar ul {
+  margin: 0;
+}
+
+.sidebar li {
+  margin: 2px 0;
+}
+
+.sidebar ul li a {
+  color: #98a3ba;
+  font-size: 14px;
+  padding: 2px 0;
+}
+
+.sidebar ul li a:hover {
+  color: #eef2ff;
+  text-decoration: none;
+}
+
+.sidebar ul li.active > a {
+  color: #6d8bff;
+  font-weight: 600;
+}
+
+.sidebar li > p {
+  color: #eef2ff;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  margin: 14px 0 2px;
+}
+
+.sidebar-toggle {
+  background-color: rgba(7, 9, 15, 0.82);
+}
+
+.back-home {
+  position: fixed;
+  left: 20px;
+  bottom: 18px;
+  z-index: 40;
+  padding: 6px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  background: rgba(11, 15, 23, 0.82);
+  color: #98a3ba;
+  font-size: 13px;
+  text-decoration: none;
+  backdrop-filter: blur(8px);
+}
+
+.back-home:hover {
+  color: #eef2ff;
+  border-color: rgba(109, 139, 255, 0.45);
+}
+
+/* Top navbar */
+.app-nav {
+  margin: 20px 30px 0 0;
+}
+
+.app-nav a {
+  color: #98a3ba;
+  font-size: 14px;
+}
+
+.app-nav a:hover,
+.app-nav a.active {
+  color: #eef2ff;
+}
+
+/* Content */
+.content {
+  padding-top: 64px;
+}
+
+.markdown-section {
+  max-width: 840px;
+  padding: 18px 30px 70px;
+  color: #c3cce0;
+  font-size: 15.5px;
+  line-height: 1.8;
+}
+
+.markdown-section h1,
+.markdown-section h2,
+.markdown-section h3,
+.markdown-section h4,
+.markdown-section strong {
+  color: #eef2ff;
+  letter-spacing: -0.01em;
+}
+
+.markdown-section h1 {
+  font-size: 2rem;
+  margin-bottom: 0.7rem;
+}
+
+.markdown-section h2 {
+  font-size: 1.45rem;
+  margin-top: 2.2rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.markdown-section h3 {
+  font-size: 1.15rem;
+  margin-top: 1.8rem;
+}
+
+.markdown-section a {
+  color: #9db0ff;
+}
+
+.markdown-section a:hover {
+  color: #6d8bff;
+}
+
+.markdown-section code {
+  background: rgba(255, 255, 255, 0.07);
+  color: #eef2ff;
+  border-radius: 4px;
+  padding: 0.15em 0.38em;
+}
+
+.markdown-section pre {
+  background: #0a0d14;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+}
+
+.markdown-section pre > code {
+  background: transparent;
+  padding: 0;
+  color: #eef2ff;
+}
+
+.markdown-section blockquote {
+  background: rgba(109, 139, 255, 0.06);
+  border-left: 3px solid #6d8bff;
+  color: #98a3ba;
+  padding: 6px 18px;
+}
+
+.markdown-section table {
+  display: table;
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.markdown-section th,
+.markdown-section td {
+  border-color: rgba(255, 255, 255, 0.09);
+}
+
+.markdown-section th {
+  color: #eef2ff;
+  font-weight: 600;
+}
+
+.markdown-section tr:nth-child(2n) {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+::selection {
+  background: rgba(109, 139, 255, 0.32);
+  color: #ffffff;
+}
+
+@media (max-width: 768px) {
+  .back-home {
+    display: none;
+  }
+
+  .markdown-section {
+    padding: 14px 18px 56px;
+    font-size: 15px;
+  }
+
+  .markdown-section h1 {
+    font-size: 1.7rem;
+  }
+
+  .markdown-section h2 {
+    font-size: 1.3rem;
+  }
+}

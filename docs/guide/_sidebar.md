@@ -1,0 +1,4 @@
+- [文档首页](README.md)
+- Lua 脚本
+  - [入门教程](lua-scripting.md)
+  - [API 参考](lua-scripting-reference.md)

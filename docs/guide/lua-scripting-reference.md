@@ -1,6 +1,8 @@
-# Lua Scripting Guide
+# Lua Scripting Reference
 
 Another Gamepad Plus lets you replace its built-in input mapping with your own Lua scripts.
+
+> 中文入门教程见 [Lua 脚本入门](lua-scripting.md)
 
 ## 1. Where scripts live
 

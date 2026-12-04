@@ -18,7 +18,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/another-device/another-gamepad-plus" alt="MIT License"></a>
 </p>
 
-Move the cursor with either analog stick, click with the face buttons, scroll with the triggers, and remap any input with Lua.
+A tray app that turns an Xbox-style controller into a mouse on Windows, with Lua-based remapping.
 
 ## Download
 
@@ -28,37 +28,20 @@ Move the cursor with either analog stick, click with the face buttons, scroll wi
 - Xbox or XInput-compatible controller
 - Administrator rights, required for global mouse and keyboard input
 
-Install, connect the controller, and launch the app. **Back + Start** pauses or resumes at any time.
-
 ## Features
 
-- **Cursor control** — either analog stick, with adjustable sensitivity and deadzone
-- **Precision and fast modes** — hold LB for 1/3 speed, RB for 3x speed
-- **Clicks and scrolling** — A/B/X, L3/R3, and both triggers
+- **Cursor control** — smooth analog movement with adjustable sensitivity and deadzone
+- **Precision and fast modes** — two extra cursor speeds for fine or fast movement
+- **Mouse actions** — left, right, and middle clicks, plus wheel scrolling
 - **Lua profiles** — remap buttons, sticks, and triggers with per-profile state
 - **Tray-first workflow** — pause, switch profiles, change language or theme, hide the window
 - **Light and dark themes** — plus English and Chinese UI
 
-## Default controls
-
-| Input | Action |
-| --- | --- |
-| Left / right stick | Move cursor |
-| A / L3 / R3 | Left click |
-| B | Right click |
-| X | Middle click |
-| LB (hold) | Precision mode (1/3 speed) |
-| RB (hold) | Fast mode (3x speed) |
-| LT / RT | Scroll up / down |
-| D-pad | Arrow keys |
-| Back + Start | Pause / resume |
-| Y | Free for Lua |
-
 ## Lua scripting
 
-Profiles are plain `.lua` files stored in `%APPDATA%\AnotherGamepadPlus\Profiles`. Select one in Settings or from the tray menu. Defining a callback such as `OnAButton` replaces the default behavior, and each profile runs in its own Lua state.
+Profiles are plain `.lua` files stored in `%APPDATA%\AnotherGamepadPlus\Profiles`. Defining a callback such as `OnAButton` replaces the default behavior, and each profile runs in its own Lua state.
 
-See [LUA_SCRIPTING.md](LUA_SCRIPTING.md) for the full API and examples.
+See the [Lua scripting reference](docs/guide/lua-scripting-reference.md) for the full API.
 
 ## Development
 
@@ -81,8 +64,6 @@ Build the installer:
 ```
 
 `pack.cmd` reads `<Version>` from `agp.csproj` and writes `artifacts\installer\agp-setup-<version>.exe`. Pass `-FrameworkDependent` for a smaller installer that requires the .NET Desktop Runtime, or `-InnoCompiler <path>` to use a specific `ISCC.exe`. In VS Code, `Ctrl+Shift+B` runs the same packaging task.
-
-> Upgrading from the old MSI? Uninstall it once first. The Inno Setup package uses a different product identity.
 
 ## License
 
