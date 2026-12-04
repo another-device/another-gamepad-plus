@@ -8,13 +8,31 @@
         xmlns:local="clr-namespace:AnotherGamepadPlus"
         mc:Ignorable="d"
         Title="Another-Gamepad-Plus"
-        Width="520" Height="700" MinWidth="420" MinHeight="520"
+        Width="520" MinWidth="520" MinHeight="420"
+        SizeToContent="Height"
         WindowStartupLocation="CenterScreen"
         WindowBackdropType="Mica"
         WindowCornerPreference="Round"
         ExtendsContentIntoTitleBar="True"
         FontFamily="Segoe UI Variable Text, Microsoft YaHei UI, Segoe UI"
         Closing="Window_Closing">
+    <ui:FluentWindow.Resources>
+        <Style x:Key="KeyBadge" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}"/>
+            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="Padding" Value="6,1"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+            <Setter Property="MinWidth" Value="28"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="KeyBadgeText" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Consolas, Cascadia Mono, monospace"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+        </Style>
+    </ui:FluentWindow.Resources>
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -44,36 +62,92 @@
                         <TextBlock Grid.Row="0" Grid.Column="0" Text="{loc:Loc statusController}"
                                    Margin="0,0,16,8"
                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
-                        <TextBlock Grid.Row="0" Grid.Column="1" x:Name="ControllerStatusLabel"
-                                   Text="{loc:Loc statusUnconnected}"
-                                   Margin="0,0,0,8" HorizontalAlignment="Right"
-                                   FontWeight="SemiBold"
-                                   Foreground="{DynamicResource SystemFillColorCriticalBrush}"/>
+                        <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal"
+                                    HorizontalAlignment="Right" Margin="0,0,0,8">
+                            <TextBlock x:Name="ControllerStatusLabel"
+                                       Text="{loc:Loc statusUnconnected}"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource SystemFillColorCriticalBrush}"/>
+                            <TextBlock Text="·" Margin="6,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                            <TextBlock x:Name="PausedStatusLabel"
+                                       Text="{loc:Loc statusRunning}"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource SystemFillColorSuccessBrush}"/>
+                        </StackPanel>
 
-                        <TextBlock Grid.Row="1" Grid.Column="0" Text="{loc:Loc statusMode}"
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="{loc:Loc statusScreen}"
                                    Margin="0,0,16,8"
                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
-                        <TextBlock Grid.Row="1" Grid.Column="1" x:Name="PausedStatusLabel"
-                                   Text="{loc:Loc statusRunning}"
-                                   Margin="0,0,0,8" HorizontalAlignment="Right"
-                                   FontWeight="SemiBold"
-                                   Foreground="{DynamicResource SystemFillColorSuccessBrush}"/>
-
-                        <TextBlock Grid.Row="2" Grid.Column="0" Text="{loc:Loc statusScreen}"
-                                   Margin="0,0,16,8"
-                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
-                        <TextBlock Grid.Row="2" Grid.Column="1" x:Name="CurrentScreenLabel"
+                        <TextBlock Grid.Row="1" Grid.Column="1" x:Name="CurrentScreenLabel"
                                    Text="{loc:Loc statusUnknown}"
                                    Margin="0,0,0,8" HorizontalAlignment="Right"
                                    TextTrimming="CharacterEllipsis"/>
 
-                        <TextBlock Grid.Row="3" Grid.Column="0" Text="{loc:Loc statusMousePosition}"
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="{loc:Loc statusMousePosition}"
                                    Margin="0,0,16,0"
                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
-                        <TextBlock Grid.Row="3" Grid.Column="1" x:Name="MousePositionLabel"
+                        <TextBlock Grid.Row="2" Grid.Column="1" x:Name="MousePositionLabel"
                                    Text="(0, 0)"
                                    HorizontalAlignment="Right"
                                    FontFamily="Consolas, Cascadia Mono, monospace"/>
+
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="{loc:Loc statusInput}"
+                                   Margin="0,8,16,0"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                        <Grid Grid.Row="3" Grid.Column="1" Margin="0,6,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Grid Grid.Column="0">
+                                <ItemsControl x:Name="PressedButtonsControl" Visibility="Collapsed"
+                                              HorizontalAlignment="Right">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel Orientation="Horizontal"/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Style="{StaticResource KeyBadge}" Margin="0,0,4,0">
+                                                <TextBlock Style="{StaticResource KeyBadgeText}" Text="{Binding}"/>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBlock x:Name="NoInputLabel" Text="—" HorizontalAlignment="Right"
+                                           VerticalAlignment="Center"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                            </Grid>
+
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center"
+                                        Margin="12,0,0,0">
+                                <TextBlock Text="LS" FontSize="11" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                                <Border Width="28" Height="28" Margin="6,0,14,0" CornerRadius="4"
+                                        Background="{DynamicResource ControlFillColorSecondaryBrush}"
+                                        BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                                        BorderThickness="1">
+                                    <Canvas Width="26" Height="26" ClipToBounds="True">
+                                        <Ellipse x:Name="LeftStickDot" Width="6" Height="6"
+                                                 Fill="{DynamicResource AccentFillColorDefaultBrush}"/>
+                                    </Canvas>
+                                </Border>
+                                <TextBlock Text="RS" FontSize="11" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                                <Border Width="28" Height="28" Margin="6,0,0,0" CornerRadius="4"
+                                        Background="{DynamicResource ControlFillColorSecondaryBrush}"
+                                        BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                                        BorderThickness="1">
+                                    <Canvas Width="26" Height="26" ClipToBounds="True">
+                                        <Ellipse x:Name="RightStickDot" Width="6" Height="6"
+                                                 Fill="{DynamicResource AccentFillColorDefaultBrush}"/>
+                                    </Canvas>
+                                </Border>
+                            </StackPanel>
+                        </Grid>
                     </Grid>
                 </ui:Card>
 
@@ -121,7 +195,7 @@
 
                         <Grid>
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" MinWidth="190"/>
+                                <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             <Grid.RowDefinitions>
@@ -130,42 +204,80 @@
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
 
-                            <TextBlock Grid.Row="0" Grid.Column="0" Text="{loc:Loc controlsLeftStick}" FontWeight="SemiBold" Margin="0,0,12,6"/>
-                            <TextBlock Grid.Row="0" Grid.Column="1" Text="{loc:Loc controlsLeftStickAction}" Margin="0,0,0,6"/>
+                            <StackPanel Grid.Row="0" Grid.Column="0" Orientation="Horizontal" Margin="0,0,8,8">
+                                <Border Style="{StaticResource KeyBadge}">
+                                    <TextBlock Style="{StaticResource KeyBadgeText}" Text="LS"/>
+                                </Border>
+                                <TextBlock Text="{loc:Loc controlsLeftStickAction}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                            <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal" Margin="0,0,0,8">
+                                <Border Style="{StaticResource KeyBadge}">
+                                    <TextBlock Style="{StaticResource KeyBadgeText}" Text="B"/>
+                                </Border>
+                                <TextBlock Text="{loc:Loc controlsBAction}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
 
-                            <TextBlock Grid.Row="1" Grid.Column="0" Text="{loc:Loc controlsA}" FontWeight="SemiBold" Margin="0,0,12,6"/>
-                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{loc:Loc controlsAAction}" Margin="0,0,0,6"/>
+                            <StackPanel Grid.Row="1" Grid.Column="0" Orientation="Horizontal" Margin="0,0,8,8">
+                                <Border Style="{StaticResource KeyBadge}">
+                                    <TextBlock Style="{StaticResource KeyBadgeText}" Text="A"/>
+                                </Border>
+                                <TextBlock Text="{loc:Loc controlsAAction}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Margin="0,0,0,8">
+                                <Border Style="{StaticResource KeyBadge}">
+                                    <TextBlock Style="{StaticResource KeyBadgeText}" Text="X"/>
+                                </Border>
+                                <TextBlock Text="{loc:Loc controlsXAction}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
 
-                            <TextBlock Grid.Row="2" Grid.Column="0" Text="{loc:Loc controlsB}" FontWeight="SemiBold" Margin="0,0,12,6"/>
-                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{loc:Loc controlsBAction}" Margin="0,0,0,6"/>
+                            <StackPanel Grid.Row="2" Grid.Column="0" Orientation="Horizontal" Margin="0,0,8,8">
+                                <Border Style="{StaticResource KeyBadge}">
+                                    <TextBlock Style="{StaticResource KeyBadgeText}" Text="LB"/>
+                                </Border>
+                                <TextBlock Text="{loc:Loc controlsLBAction}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                            <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Margin="0,0,0,8">
+                                <Border Style="{StaticResource KeyBadge}">
+                                    <TextBlock Style="{StaticResource KeyBadgeText}" Text="RB"/>
+                                </Border>
+                                <TextBlock Text="{loc:Loc controlsRBAction}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
 
-                            <TextBlock Grid.Row="3" Grid.Column="0" Text="{loc:Loc controlsX}" FontWeight="SemiBold" Margin="0,0,12,6"/>
-                            <TextBlock Grid.Row="3" Grid.Column="1" Text="{loc:Loc controlsXAction}" Margin="0,0,0,6"/>
+                            <StackPanel Grid.Row="3" Grid.Column="0" Orientation="Horizontal" Margin="0,0,8,8">
+                                <Border Style="{StaticResource KeyBadge}">
+                                    <TextBlock Style="{StaticResource KeyBadgeText}" Text="LT"/>
+                                </Border>
+                                <Border Style="{StaticResource KeyBadge}">
+                                    <TextBlock Style="{StaticResource KeyBadgeText}" Text="RT"/>
+                                </Border>
+                                <TextBlock Text="{loc:Loc controlsTriggersAction}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                            <StackPanel Grid.Row="3" Grid.Column="1" Orientation="Horizontal" Margin="0,0,0,8">
+                                <Border Style="{StaticResource KeyBadge}">
+                                    <TextBlock Style="{StaticResource KeyBadgeText}" Text="Back"/>
+                                </Border>
+                                <TextBlock Text="+" Margin="0,0,8,0" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                                <Border Style="{StaticResource KeyBadge}">
+                                    <TextBlock Style="{StaticResource KeyBadgeText}" Text="Start"/>
+                                </Border>
+                                <TextBlock Text="{loc:Loc controlsPauseAction}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
 
-                            <TextBlock Grid.Row="4" Grid.Column="0" Text="{loc:Loc controlsLB}" FontWeight="SemiBold" Margin="0,0,12,6"/>
-                            <TextBlock Grid.Row="4" Grid.Column="1" Text="{loc:Loc controlsLBAction}" Margin="0,0,0,6"/>
-
-                            <TextBlock Grid.Row="5" Grid.Column="0" Text="{loc:Loc controlsRB}" FontWeight="SemiBold" Margin="0,0,12,6"/>
-                            <TextBlock Grid.Row="5" Grid.Column="1" Text="{loc:Loc controlsRBAction}" Margin="0,0,0,6"/>
-
-                            <TextBlock Grid.Row="6" Grid.Column="0" Text="{loc:Loc controlsTriggers}" FontWeight="SemiBold" Margin="0,0,12,6"/>
-                            <TextBlock Grid.Row="6" Grid.Column="1" Text="{loc:Loc controlsTriggersAction}" Margin="0,0,0,6"/>
-
-                            <TextBlock Grid.Row="7" Grid.Column="0" Text="{loc:Loc controlsPause}" FontWeight="SemiBold" Margin="0,0,12,6"/>
-                            <TextBlock Grid.Row="7" Grid.Column="1" Text="{loc:Loc controlsPauseAction}" Margin="0,0,0,6"/>
-
-                            <TextBlock Grid.Row="8" Grid.Column="0" Text="{loc:Loc controlsDPad}" FontWeight="SemiBold" Margin="0,0,12,6"/>
-                            <TextBlock Grid.Row="8" Grid.Column="1" Text="{loc:Loc controlsDPadAction}" Margin="0,0,0,6"/>
-
-                            <TextBlock Grid.Row="9" Grid.Column="0" Text="{loc:Loc controlsY}" FontWeight="SemiBold" Margin="0,0,12,0"/>
-                            <TextBlock Grid.Row="9" Grid.Column="1" Text="{loc:Loc controlsYAction}"/>
+                            <StackPanel Grid.Row="4" Grid.Column="0" Orientation="Horizontal">
+                                <Border Style="{StaticResource KeyBadge}">
+                                    <TextBlock Style="{StaticResource KeyBadgeText}" Text="D-Pad"/>
+                                </Border>
+                                <TextBlock Text="{loc:Loc controlsDPadAction}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                            <StackPanel Grid.Row="4" Grid.Column="1" Orientation="Horizontal">
+                                <Border Style="{StaticResource KeyBadge}">
+                                    <TextBlock Style="{StaticResource KeyBadgeText}" Text="Y"/>
+                                </Border>
+                                <TextBlock Text="{loc:Loc controlsYAction}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
                         </Grid>
                     </StackPanel>
                 </ui:Card>

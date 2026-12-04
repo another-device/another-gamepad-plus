@@ -1,4 +1,6 @@
+using System.Collections.ObjectModel;
 using System.IO;
+using System.Linq;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
@@ -13,6 +15,14 @@ namespace AnotherGamepadPlus.Views
         private bool isConnected = false;
         private bool backPressedTime = false;
         private bool startPressedTime = false;
+
+        // 输入监视：按固定顺序展示当前按下的按键
+        private static readonly string[] ButtonDisplayOrder =
+        {
+            "A", "B", "X", "Y", "LB", "RB", "L3", "R3", "Back", "Start", "↑", "↓", "←", "→", "LT", "RT"
+        };
+        private readonly HashSet<string> _pressedButtons = new HashSet<string>();
+        private readonly ObservableCollection<string> _pressedButtonList = new ObservableCollection<string>();
 
         private readonly ControllerService _controllerService;
         private readonly MouseService _mouseService;
@@ -63,12 +73,45 @@ namespace AnotherGamepadPlus.Views
 
             // 注册事件处理
             RegisterEventHandlers();
+            CenterStickDots();
+            PressedButtonsControl.ItemsSource = _pressedButtonList;
 
             // 开始监控手柄
             _controllerService.StartMonitoring();
 
             // 绑定设置到UI控件
             BindSettingsToControls();
+        }
+
+        private void UpdateStickDot(System.Windows.Shapes.Ellipse dot, float x, float y)
+        {
+            const double center = 10; // (26 - 6) / 2
+            const double travel = 10;
+
+            x = Math.Clamp(x, -1f, 1f);
+            y = Math.Clamp(y, -1f, 1f);
+
+            System.Windows.Controls.Canvas.SetLeft(dot, center + x * travel);
+            System.Windows.Controls.Canvas.SetTop(dot, center - y * travel);
+        }
+
+        private void CenterStickDots()
+        {
+            UpdateStickDot(LeftStickDot, 0f, 0f);
+            UpdateStickDot(RightStickDot, 0f, 0f);
+        }
+
+        private void RefreshPressedButtons()
+        {
+            _pressedButtonList.Clear();
+            foreach (string name in ButtonDisplayOrder.Where(_pressedButtons.Contains))
+            {
+                _pressedButtonList.Add(name);
+            }
+
+            bool hasInput = _pressedButtonList.Count > 0;
+            PressedButtonsControl.Visibility = hasInput ? Visibility.Visible : Visibility.Collapsed;
+            NoInputLabel.Visibility = hasInput ? Visibility.Collapsed : Visibility.Visible;
         }
 
         private void BindSettingsToControls()
@@ -120,13 +163,13 @@ namespace AnotherGamepadPlus.Views
             var loc = LocalizationManager.Instance;
             var contextMenu = new ContextMenuStrip();
 
-            // 添加"显示"菜单项
-            var showItem = new ToolStripMenuItem(loc.Get("menuShowHide"));
+            // 添加"显示/隐藏"菜单项
+            var showItem = new ToolStripMenuItem();
             showItem.Click += ShowItem_Click;
             contextMenu.Items.Add(showItem);
 
-            // 添加"暂停"菜单项
-            var pauseItem = new ToolStripMenuItem(loc.Get("menuPauseResume"));
+            // 添加"暂停/继续"菜单项
+            var pauseItem = new ToolStripMenuItem();
             pauseItem.Click += PauseItem_Click;
             contextMenu.Items.Add(pauseItem);
 
@@ -134,7 +177,14 @@ namespace AnotherGamepadPlus.Views
             var profilesMenu = new ToolStripMenuItem(loc.Get("menuProfiles"));
             contextMenu.Items.Add(profilesMenu);
             PopulateProfilesMenu(profilesMenu);
-            contextMenu.Opening += (sender, e) => PopulateProfilesMenu(profilesMenu);
+
+            // 每次打开菜单时刷新所有状态相关文案
+            contextMenu.Opening += (sender, e) =>
+            {
+                PopulateProfilesMenu(profilesMenu);
+                UpdateDynamicMenuText(showItem, pauseItem);
+            };
+            UpdateDynamicMenuText(showItem, pauseItem);
 
             // 添加语言子菜单
             var languageMenu = new ToolStripMenuItem(loc.Get("menuLanguage"));
@@ -150,12 +200,51 @@ namespace AnotherGamepadPlus.Views
             }
             contextMenu.Items.Add(languageMenu);
 
+            // 添加主题子菜单
+            var themeMenu = new ToolStripMenuItem(loc.Get("menuTheme"));
+            var themeOptions = new (string Value, string Key)[]
+            {
+                ("system", "themeSystem"),
+                ("light", "themeLight"),
+                ("dark", "themeDark")
+            };
+            foreach (var option in themeOptions)
+            {
+                string value = option.Value;
+                var themeItem = new ToolStripMenuItem(loc.Get(option.Key))
+                {
+                    Checked = string.Equals(App.ThemeSetting, value, StringComparison.OrdinalIgnoreCase)
+                };
+                themeItem.Click += (object sender, EventArgs e) =>
+                {
+                    App.ApplyTheme(value);
+
+                    // 延后重建菜单，避免在菜单项点击过程中销毁菜单
+                    Dispatcher.BeginInvoke(new Action(() =>
+                    {
+                        _notifyIcon.ContextMenuStrip?.Dispose();
+                        _notifyIcon.ContextMenuStrip = BuildContextMenu();
+                    }));
+                };
+                themeMenu.DropDownItems.Add(themeItem);
+            }
+            contextMenu.Items.Add(themeMenu);
+
             // 添加"退出"菜单项
             var exitItem = new ToolStripMenuItem(loc.Get("menuExit"));
             exitItem.Click += ExitItem_Click;
             contextMenu.Items.Add(exitItem);
 
             return contextMenu;
+        }
+
+        private void UpdateDynamicMenuText(ToolStripMenuItem showItem, ToolStripMenuItem pauseItem)
+        {
+            var loc = LocalizationManager.Instance;
+
+            // 窗口最小化即视为"已隐藏到托盘"
+            showItem.Text = loc.Get(WindowState == WindowState.Minimized ? "menuShowWindow" : "menuHideToTray");
+            pauseItem.Text = loc.Get(isPaused ? "menuResume" : "menuPause");
         }
 
         private void PopulateProfilesMenu(ToolStripMenuItem profilesMenu)
@@ -359,6 +448,25 @@ namespace AnotherGamepadPlus.Views
                     {
                         _controllerService.Vibrate(30000, 30000, 200);
                     }
+                    else
+                    {
+                        // 断开后摇杆指示回到中心
+                        CenterStickDots();
+                    }
+                });
+            };
+
+            // 实时按键状态（所有已连接手柄合并）
+            _controllerService.ButtonStateChanged += (name, pressed) =>
+            {
+                Dispatcher.InvokeAsync(() =>
+                {
+                    if (pressed)
+                        _pressedButtons.Add(name);
+                    else
+                        _pressedButtons.Remove(name);
+
+                    RefreshPressedButtons();
                 });
             };
 
@@ -367,6 +475,8 @@ namespace AnotherGamepadPlus.Views
             {
                 Dispatcher.InvokeAsync(() =>
                 {
+                    UpdateStickDot(LeftStickDot, x, y);
+
                     if (!isPaused)
                     {
                         if (_luaService.InvokeLStickCallback(x, y)) { return; }
@@ -378,6 +488,8 @@ namespace AnotherGamepadPlus.Views
             {
                 Dispatcher.InvokeAsync(() =>
                 {
+                    UpdateStickDot(RightStickDot, x, y);
+
                     if (!isPaused)
                     {
                         if (_luaService.InvokeRStickCallback(x, y)) { return; }

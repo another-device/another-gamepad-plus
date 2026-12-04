@@ -32,6 +32,9 @@ namespace AnotherGamepadPlus.Services
         public event Action<bool> DPadLeftStateChanged;
         public event Action<bool> DPadRightStateChanged;
 
+        // 合并后的实时按键状态（按键名, 是否按下），用于界面输入监视
+        public event Action<string, bool> ButtonStateChanged;
+
         // 状态跟踪
         private bool _isConnected;
         private bool _startButtonPressed;
@@ -48,6 +51,8 @@ namespace AnotherGamepadPlus.Services
         private bool _dPadDownPressed;
         private bool _dPadLeftPressed;
         private bool _dPadRightPressed;
+        private bool _ltPressed;
+        private bool _rtPressed;
 
         public void StartMonitoring()
         {
@@ -136,6 +141,8 @@ namespace AnotherGamepadPlus.Services
                     if (!anyConnected)
                     {
                         UpdateButtonStates(0);
+                        UpdateButtonState(false, ref _ltPressed, "LT");
+                        UpdateButtonState(false, ref _rtPressed, "RT");
                     }
                 }
 
@@ -148,6 +155,8 @@ namespace AnotherGamepadPlus.Services
                     // 处理扳机键
                     LeftTriggerChanged?.Invoke(leftTrigger);
                     RightTriggerChanged?.Invoke(rightTrigger);
+                    UpdateButtonState(leftTrigger > 0, ref _ltPressed, "LT");
+                    UpdateButtonState(rightTrigger > 0, ref _rtPressed, "RT");
 
                     // 处理按键
                     UpdateButtonStates(combinedButtons);
@@ -161,29 +170,38 @@ namespace AnotherGamepadPlus.Services
         // 根据合并后的按键状态触发变化事件
         private void UpdateButtonStates(ushort buttons)
         {
-            UpdateButtonState(buttons, Constants.XINPUT_GAMEPAD_START, ref _startButtonPressed, StartButtonStateChanged);
-            UpdateButtonState(buttons, Constants.XINPUT_GAMEPAD_BACK, ref _backButtonPressed, BackButtonStateChanged);
-            UpdateButtonState(buttons, Constants.XINPUT_GAMEPAD_A, ref _aButtonPressed, AButtonStateChanged);
-            UpdateButtonState(buttons, Constants.XINPUT_GAMEPAD_B, ref _bButtonPressed, BButtonStateChanged);
-            UpdateButtonState(buttons, Constants.XINPUT_GAMEPAD_X, ref _xButtonPressed, XButtonStateChanged);
-            UpdateButtonState(buttons, Constants.XINPUT_GAMEPAD_Y, ref _yButtonPressed, YButtonStateChanged);
-            UpdateButtonState(buttons, Constants.XINPUT_GAMEPAD_LEFT_SHOULDER, ref _lbPressed, LBStateChanged);
-            UpdateButtonState(buttons, Constants.XINPUT_GAMEPAD_RIGHT_SHOULDER, ref _rbPressed, RBStateChanged);
-            UpdateButtonState(buttons, Constants.XINPUT_GAMEPAD_LEFT_THUMB, ref _lButtonPressed, LButtonStateChanged);
-            UpdateButtonState(buttons, Constants.XINPUT_GAMEPAD_RIGHT_THUMB, ref _rButtonPressed, RButtonStateChanged);
-            UpdateButtonState(buttons, Constants.XINPUT_GAMEPAD_DPAD_UP, ref _dPadUpPressed, DPadUpStateChanged);
-            UpdateButtonState(buttons, Constants.XINPUT_GAMEPAD_DPAD_DOWN, ref _dPadDownPressed, DPadDownStateChanged);
-            UpdateButtonState(buttons, Constants.XINPUT_GAMEPAD_DPAD_LEFT, ref _dPadLeftPressed, DPadLeftStateChanged);
-            UpdateButtonState(buttons, Constants.XINPUT_GAMEPAD_DPAD_RIGHT, ref _dPadRightPressed, DPadRightStateChanged);
+            UpdateButtonState(buttons, Constants.XINPUT_GAMEPAD_START, ref _startButtonPressed, StartButtonStateChanged, "Start");
+            UpdateButtonState(buttons, Constants.XINPUT_GAMEPAD_BACK, ref _backButtonPressed, BackButtonStateChanged, "Back");
+            UpdateButtonState(buttons, Constants.XINPUT_GAMEPAD_A, ref _aButtonPressed, AButtonStateChanged, "A");
+            UpdateButtonState(buttons, Constants.XINPUT_GAMEPAD_B, ref _bButtonPressed, BButtonStateChanged, "B");
+            UpdateButtonState(buttons, Constants.XINPUT_GAMEPAD_X, ref _xButtonPressed, XButtonStateChanged, "X");
+            UpdateButtonState(buttons, Constants.XINPUT_GAMEPAD_Y, ref _yButtonPressed, YButtonStateChanged, "Y");
+            UpdateButtonState(buttons, Constants.XINPUT_GAMEPAD_LEFT_SHOULDER, ref _lbPressed, LBStateChanged, "LB");
+            UpdateButtonState(buttons, Constants.XINPUT_GAMEPAD_RIGHT_SHOULDER, ref _rbPressed, RBStateChanged, "RB");
+            UpdateButtonState(buttons, Constants.XINPUT_GAMEPAD_LEFT_THUMB, ref _lButtonPressed, LButtonStateChanged, "L3");
+            UpdateButtonState(buttons, Constants.XINPUT_GAMEPAD_RIGHT_THUMB, ref _rButtonPressed, RButtonStateChanged, "R3");
+            UpdateButtonState(buttons, Constants.XINPUT_GAMEPAD_DPAD_UP, ref _dPadUpPressed, DPadUpStateChanged, "↑");
+            UpdateButtonState(buttons, Constants.XINPUT_GAMEPAD_DPAD_DOWN, ref _dPadDownPressed, DPadDownStateChanged, "↓");
+            UpdateButtonState(buttons, Constants.XINPUT_GAMEPAD_DPAD_LEFT, ref _dPadLeftPressed, DPadLeftStateChanged, "←");
+            UpdateButtonState(buttons, Constants.XINPUT_GAMEPAD_DPAD_RIGHT, ref _dPadRightPressed, DPadRightStateChanged, "→");
         }
 
-        private static void UpdateButtonState(ushort buttons, ushort mask, ref bool previous, Action<bool> handler)
+        private void UpdateButtonState(ushort buttons, ushort mask, ref bool previous, Action<bool> handler, string name)
         {
             var pressed = (buttons & mask) != 0;
             if (pressed == previous) return;
 
             previous = pressed;
             handler?.Invoke(pressed);
+            ButtonStateChanged?.Invoke(name, pressed);
+        }
+
+        private void UpdateButtonState(bool pressed, ref bool previous, string name)
+        {
+            if (pressed == previous) return;
+
+            previous = pressed;
+            ButtonStateChanged?.Invoke(name, pressed);
         }
 
         // 取两个值中绝对值更大的一个
