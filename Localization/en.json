@@ -1,0 +1,51 @@
+{
+  "_name": "English",
+  "menuShowHide": "Show / Hide to Tray",
+  "menuPauseResume": "Pause / Resume",
+  "menuChangeLayout": "Change Layout",
+  "menuLanguage": "Language",
+  "menuExit": "Exit",
+
+  "balloonScriptLoaded": "Script '{0}' is loaded successfully.",
+
+  "statusController": "Controller",
+  "statusConnected": "Connected",
+  "statusUnconnected": "Unconnected",
+  "statusMode": "Mode",
+  "statusRunning": "Running",
+  "statusPaused": "Paused",
+  "statusScreen": "Current screen",
+  "statusUnknown": "Unknown",
+  "statusMousePosition": "Mouse position",
+
+  "pointerTitle": "Pointer",
+  "pointerDescription": "Tune how the sticks move the cursor.",
+  "pointerSensitivity": "Sensitivity",
+  "pointerDeadzone": "Joystick deadzone",
+
+  "controlsTitle": "Default controls",
+  "controlsDescription": "Built-in mapping. Override any input with a Lua script.",
+
+  "controlsLeftStick": "Left stick",
+  "controlsLeftStickAction": "Move mouse",
+  "controlsA": "A / Left stick click",
+  "controlsAAction": "Left click",
+  "controlsB": "B",
+  "controlsBAction": "Right click",
+  "controlsX": "X",
+  "controlsXAction": "Middle click",
+  "controlsLB": "Hold LB",
+  "controlsLBAction": "Precision mode",
+  "controlsRB": "Hold RB",
+  "controlsRBAction": "Fast mode",
+  "controlsTriggers": "LT / RT",
+  "controlsTriggersAction": "Scroll wheel",
+  "controlsPause": "Back + Start",
+  "controlsPauseAction": "Pause / resume",
+  "controlsDPad": "DPad",
+  "controlsDPadAction": "Arrow keys",
+  "controlsY": "Y",
+  "controlsYAction": "Free for Lua scripts",
+
+  "footerProjectInfo": "Project info:"
+}

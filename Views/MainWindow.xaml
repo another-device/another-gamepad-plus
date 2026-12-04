@@ -4,6 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        xmlns:loc="clr-namespace:AnotherGamepadPlus.Helpers"
         xmlns:local="clr-namespace:AnotherGamepadPlus"
         mc:Ignorable="d"
         Title="Another-Gamepad-Plus"
@@ -12,7 +13,7 @@
         WindowBackdropType="Mica"
         WindowCornerPreference="Round"
         ExtendsContentIntoTitleBar="True"
-        FontFamily="Segoe UI Variable Text, Segoe UI"
+        FontFamily="Segoe UI Variable Text, Microsoft YaHei UI, Segoe UI"
         Closing="Window_Closing">
     <Grid>
         <Grid.RowDefinitions>
@@ -40,33 +41,33 @@
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
 
-                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Controller"
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="{loc:Loc statusController}"
                                    Margin="0,0,16,8"
                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
                         <TextBlock Grid.Row="0" Grid.Column="1" x:Name="ControllerStatusLabel"
-                                   Text="Unconnected"
+                                   Text="{loc:Loc statusUnconnected}"
                                    Margin="0,0,0,8" HorizontalAlignment="Right"
                                    FontWeight="SemiBold"
                                    Foreground="{DynamicResource SystemFillColorCriticalBrush}"/>
 
-                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Mode"
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="{loc:Loc statusMode}"
                                    Margin="0,0,16,8"
                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
                         <TextBlock Grid.Row="1" Grid.Column="1" x:Name="PausedStatusLabel"
-                                   Text="Running"
+                                   Text="{loc:Loc statusRunning}"
                                    Margin="0,0,0,8" HorizontalAlignment="Right"
                                    FontWeight="SemiBold"
                                    Foreground="{DynamicResource SystemFillColorSuccessBrush}"/>
 
-                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Current screen"
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="{loc:Loc statusScreen}"
                                    Margin="0,0,16,8"
                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
                         <TextBlock Grid.Row="2" Grid.Column="1" x:Name="CurrentScreenLabel"
-                                   Text="Unknown"
+                                   Text="{loc:Loc statusUnknown}"
                                    Margin="0,0,0,8" HorizontalAlignment="Right"
                                    TextTrimming="CharacterEllipsis"/>
 
-                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Mouse position"
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="{loc:Loc statusMousePosition}"
                                    Margin="0,0,16,0"
                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
                         <TextBlock Grid.Row="3" Grid.Column="1" x:Name="MousePositionLabel"
@@ -79,14 +80,14 @@
                 <!-- Pointer settings -->
                 <ui:Card Padding="20" Margin="0,0,0,12">
                     <StackPanel>
-                        <TextBlock Text="Pointer"
+                        <TextBlock Text="{loc:Loc pointerTitle}"
                                    FontSize="15" FontWeight="SemiBold"/>
-                        <TextBlock Text="Tune how the sticks move the cursor."
+                        <TextBlock Text="{loc:Loc pointerDescription}"
                                    Margin="0,2,0,16" TextWrapping="Wrap"
                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
 
                         <Grid>
-                            <TextBlock Text="Sensitivity"
+                            <TextBlock Text="{loc:Loc pointerSensitivity}"
                                        Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
                             <TextBlock x:Name="SensitivityValueLabel" Text="10"
                                        HorizontalAlignment="Right"/>
@@ -97,7 +98,7 @@
                                 ValueChanged="SensitivitySlider_ValueChanged"/>
 
                         <Grid>
-                            <TextBlock Text="Joystick deadzone"
+                            <TextBlock Text="{loc:Loc pointerDeadzone}"
                                        Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
                             <TextBlock x:Name="DeadZoneValueLabel" Text="0.1"
                                        HorizontalAlignment="Right"/>
@@ -112,9 +113,9 @@
                 <!-- Default controls -->
                 <ui:Card Padding="20" Margin="0,0,0,12">
                     <StackPanel>
-                        <TextBlock Text="Default controls"
+                        <TextBlock Text="{loc:Loc controlsTitle}"
                                    FontSize="15" FontWeight="SemiBold"/>
-                        <TextBlock Text="Built-in mapping. Override any input with a Lua script."
+                        <TextBlock Text="{loc:Loc controlsDescription}"
                                    Margin="0,2,0,16" TextWrapping="Wrap"
                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
 
@@ -136,35 +137,35 @@
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
 
-                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Left stick" FontWeight="SemiBold" Margin="0,0,12,6"/>
-                            <TextBlock Grid.Row="0" Grid.Column="1" Text="Move mouse" Margin="0,0,0,6"/>
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="{loc:Loc controlsLeftStick}" FontWeight="SemiBold" Margin="0,0,12,6"/>
+                            <TextBlock Grid.Row="0" Grid.Column="1" Text="{loc:Loc controlsLeftStickAction}" Margin="0,0,0,6"/>
 
-                            <TextBlock Grid.Row="1" Grid.Column="0" Text="A / Left stick click" FontWeight="SemiBold" Margin="0,0,12,6"/>
-                            <TextBlock Grid.Row="1" Grid.Column="1" Text="Left click" Margin="0,0,0,6"/>
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="{loc:Loc controlsA}" FontWeight="SemiBold" Margin="0,0,12,6"/>
+                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{loc:Loc controlsAAction}" Margin="0,0,0,6"/>
 
-                            <TextBlock Grid.Row="2" Grid.Column="0" Text="B" FontWeight="SemiBold" Margin="0,0,12,6"/>
-                            <TextBlock Grid.Row="2" Grid.Column="1" Text="Right click" Margin="0,0,0,6"/>
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="{loc:Loc controlsB}" FontWeight="SemiBold" Margin="0,0,12,6"/>
+                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{loc:Loc controlsBAction}" Margin="0,0,0,6"/>
 
-                            <TextBlock Grid.Row="3" Grid.Column="0" Text="X" FontWeight="SemiBold" Margin="0,0,12,6"/>
-                            <TextBlock Grid.Row="3" Grid.Column="1" Text="Middle click" Margin="0,0,0,6"/>
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="{loc:Loc controlsX}" FontWeight="SemiBold" Margin="0,0,12,6"/>
+                            <TextBlock Grid.Row="3" Grid.Column="1" Text="{loc:Loc controlsXAction}" Margin="0,0,0,6"/>
 
-                            <TextBlock Grid.Row="4" Grid.Column="0" Text="Hold LB" FontWeight="SemiBold" Margin="0,0,12,6"/>
-                            <TextBlock Grid.Row="4" Grid.Column="1" Text="Precision mode" Margin="0,0,0,6"/>
+                            <TextBlock Grid.Row="4" Grid.Column="0" Text="{loc:Loc controlsLB}" FontWeight="SemiBold" Margin="0,0,12,6"/>
+                            <TextBlock Grid.Row="4" Grid.Column="1" Text="{loc:Loc controlsLBAction}" Margin="0,0,0,6"/>
 
-                            <TextBlock Grid.Row="5" Grid.Column="0" Text="Hold RB" FontWeight="SemiBold" Margin="0,0,12,6"/>
-                            <TextBlock Grid.Row="5" Grid.Column="1" Text="Fast mode" Margin="0,0,0,6"/>
+                            <TextBlock Grid.Row="5" Grid.Column="0" Text="{loc:Loc controlsRB}" FontWeight="SemiBold" Margin="0,0,12,6"/>
+                            <TextBlock Grid.Row="5" Grid.Column="1" Text="{loc:Loc controlsRBAction}" Margin="0,0,0,6"/>
 
-                            <TextBlock Grid.Row="6" Grid.Column="0" Text="LT / RT" FontWeight="SemiBold" Margin="0,0,12,6"/>
-                            <TextBlock Grid.Row="6" Grid.Column="1" Text="Scroll wheel" Margin="0,0,0,6"/>
+                            <TextBlock Grid.Row="6" Grid.Column="0" Text="{loc:Loc controlsTriggers}" FontWeight="SemiBold" Margin="0,0,12,6"/>
+                            <TextBlock Grid.Row="6" Grid.Column="1" Text="{loc:Loc controlsTriggersAction}" Margin="0,0,0,6"/>
 
-                            <TextBlock Grid.Row="7" Grid.Column="0" Text="Back + Start" FontWeight="SemiBold" Margin="0,0,12,6"/>
-                            <TextBlock Grid.Row="7" Grid.Column="1" Text="Pause / resume" Margin="0,0,0,6"/>
+                            <TextBlock Grid.Row="7" Grid.Column="0" Text="{loc:Loc controlsPause}" FontWeight="SemiBold" Margin="0,0,12,6"/>
+                            <TextBlock Grid.Row="7" Grid.Column="1" Text="{loc:Loc controlsPauseAction}" Margin="0,0,0,6"/>
 
-                            <TextBlock Grid.Row="8" Grid.Column="0" Text="DPad" FontWeight="SemiBold" Margin="0,0,12,6"/>
-                            <TextBlock Grid.Row="8" Grid.Column="1" Text="Arrow keys" Margin="0,0,0,6"/>
+                            <TextBlock Grid.Row="8" Grid.Column="0" Text="{loc:Loc controlsDPad}" FontWeight="SemiBold" Margin="0,0,12,6"/>
+                            <TextBlock Grid.Row="8" Grid.Column="1" Text="{loc:Loc controlsDPadAction}" Margin="0,0,0,6"/>
 
-                            <TextBlock Grid.Row="9" Grid.Column="0" Text="Y" FontWeight="SemiBold" Margin="0,0,12,0"/>
-                            <TextBlock Grid.Row="9" Grid.Column="1" Text="Free for Lua scripts"/>
+                            <TextBlock Grid.Row="9" Grid.Column="0" Text="{loc:Loc controlsY}" FontWeight="SemiBold" Margin="0,0,12,0"/>
+                            <TextBlock Grid.Row="9" Grid.Column="1" Text="{loc:Loc controlsYAction}"/>
                         </Grid>
                     </StackPanel>
                 </ui:Card>
@@ -172,7 +173,7 @@
                 <!-- Project link -->
                 <TextBlock Margin="4,4,0,0"
                            Foreground="{DynamicResource TextFillColorSecondaryBrush}">
-                    Project info:
+                    <Run Text="{loc:Loc footerProjectInfo}"/>
                     <Hyperlink NavigateUri="https://github.com/hua-zhi-wan/another-gamepad-plus"
                                RequestNavigate="Hyperlink_RequestNavigate"
                                Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}">hua-zhi-wan/another-gamepad-plus@github</Hyperlink>

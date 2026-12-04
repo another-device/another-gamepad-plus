@@ -17,5 +17,9 @@
     <PackageReference Include="NLua" Version="1.7.5" />
     <PackageReference Include="WPF-UI" Version="4.3.0" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Language packs: editable JSON, copied next to the executable -->
+    <None Update="Localization\*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 
 </Project>

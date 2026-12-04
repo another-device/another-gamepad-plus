@@ -9,6 +9,7 @@ namespace AnotherGamepadPlus.Views
     public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
     {
         private bool isPaused = false;
+        private bool isConnected = false;
         private bool backPressedTime = false;
         private bool startPressedTime = false;
 
@@ -90,42 +91,78 @@ namespace AnotherGamepadPlus.Views
 
         private void InitializeNotifyIcon()
         {
-
-            // 创建右键菜单
-            var contextMenu = new ContextMenuStrip();
-
-            // 添加"显示"菜单项
-            var showItem = new ToolStripMenuItem("Show / Hide to Tray");
-            showItem.Click += ShowItem_Click;
-            contextMenu.Items.Add(showItem);
-
-            // 添加"暂停"菜单项
-            var pauseItem = new ToolStripMenuItem("Pause / Resume");
-            pauseItem.Click += PauseItem_Click;
-            contextMenu.Items.Add(pauseItem);
-
-            // 添加"重新加载Lua脚本"菜单项
-            var changeLayout = new ToolStripMenuItem("Change Layout");
-            changeLayout.Click += (object sender, EventArgs e) =>
-            {
-                _luaService.ApplyNextLayout();
-                ShowBalloonTip($"Script '{_luaService.LayoutName}' is loaded successfully.");
-            };
-            contextMenu.Items.Add(changeLayout);
-
-            // 添加"退出"菜单项
-            var exitItem = new ToolStripMenuItem("Exit");
-            exitItem.Click += ExitItem_Click;
-            contextMenu.Items.Add(exitItem);
-
             // 关联右键菜单
-            _notifyIcon.ContextMenuStrip = contextMenu;
+            _notifyIcon.ContextMenuStrip = BuildContextMenu();
 
             // 双击托盘图标显示窗口
             _notifyIcon.DoubleClick += NotifyIcon_DoubleClick;
 
             // 设置窗口状态变化时的处理
             this.StateChanged += MainWindow_StateChanged;
+
+            // 语言切换后重建菜单并刷新状态文本（延后执行，避免在菜单项点击过程中销毁菜单）
+            LocalizationManager.Instance.LanguageChanged += (sender, e) =>
+            {
+                Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    _notifyIcon.ContextMenuStrip?.Dispose();
+                    _notifyIcon.ContextMenuStrip = BuildContextMenu();
+                    RefreshLocalizedTexts();
+                }));
+            };
+        }
+
+        private ContextMenuStrip BuildContextMenu()
+        {
+            var loc = LocalizationManager.Instance;
+            var contextMenu = new ContextMenuStrip();
+
+            // 添加"显示"菜单项
+            var showItem = new ToolStripMenuItem(loc.Get("menuShowHide"));
+            showItem.Click += ShowItem_Click;
+            contextMenu.Items.Add(showItem);
+
+            // 添加"暂停"菜单项
+            var pauseItem = new ToolStripMenuItem(loc.Get("menuPauseResume"));
+            pauseItem.Click += PauseItem_Click;
+            contextMenu.Items.Add(pauseItem);
+
+            // 添加"重新加载Lua脚本"菜单项
+            var changeLayout = new ToolStripMenuItem(loc.Get("menuChangeLayout"));
+            changeLayout.Click += (object sender, EventArgs e) =>
+            {
+                _luaService.ApplyNextLayout();
+                ShowBalloonTip(loc.Format("balloonScriptLoaded", _luaService.LayoutName));
+            };
+            contextMenu.Items.Add(changeLayout);
+
+            // 添加语言子菜单
+            var languageMenu = new ToolStripMenuItem(loc.Get("menuLanguage"));
+            foreach (var language in loc.Languages)
+            {
+                string culture = language.Culture;
+                var languageItem = new ToolStripMenuItem(language.DisplayName)
+                {
+                    Checked = string.Equals(culture, loc.Culture, StringComparison.OrdinalIgnoreCase)
+                };
+                languageItem.Click += (object sender, EventArgs e) => LocalizationManager.Instance.SetLanguage(culture);
+                languageMenu.DropDownItems.Add(languageItem);
+            }
+            contextMenu.Items.Add(languageMenu);
+
+            // 添加"退出"菜单项
+            var exitItem = new ToolStripMenuItem(loc.Get("menuExit"));
+            exitItem.Click += ExitItem_Click;
+            contextMenu.Items.Add(exitItem);
+
+            return contextMenu;
+        }
+
+        private void RefreshLocalizedTexts()
+        {
+            var loc = LocalizationManager.Instance;
+            ControllerStatusLabel.Text = loc.Get(isConnected ? "statusConnected" : "statusUnconnected");
+            PausedStatusLabel.Text = loc.Get(isPaused ? "statusPaused" : "statusRunning");
         }
 
         private void MainWindow_StateChanged(object sender, EventArgs e)
@@ -201,7 +238,7 @@ namespace AnotherGamepadPlus.Views
         void ChangePausedStatus()
         {
             isPaused = !isPaused;
-            PausedStatusLabel.Text = isPaused ? "Paused" : "Running";
+            PausedStatusLabel.Text = LocalizationManager.Instance.Get(isPaused ? "statusPaused" : "statusRunning");
             PausedStatusLabel.Foreground = isPaused
                 ? GetThemeBrush("SystemFillColorCautionBrush", System.Windows.Media.Brushes.Orange)
                 : GetThemeBrush("SystemFillColorSuccessBrush", System.Windows.Media.Brushes.Blue);
@@ -254,7 +291,8 @@ namespace AnotherGamepadPlus.Views
             {
                 Dispatcher.InvokeAsync(() =>
                 {
-                    ControllerStatusLabel.Text = connected ? "Connected" : "Unconnected";
+                    isConnected = connected;
+                    ControllerStatusLabel.Text = LocalizationManager.Instance.Get(connected ? "statusConnected" : "statusUnconnected");
                     ControllerStatusLabel.Foreground = connected
                         ? GetThemeBrush("SystemFillColorSuccessBrush", System.Windows.Media.Brushes.Green)
                         : GetThemeBrush("SystemFillColorCriticalBrush", System.Windows.Media.Brushes.Red);
@@ -495,7 +533,7 @@ namespace AnotherGamepadPlus.Views
                 });
             };
 
-            // 屏幕变化
+            // 屏幕变化（事件只在屏幕切换时触发，初始值需要单独设置）
             _screenService.CurrentScreenChanged += (screen) =>
             {
                 Dispatcher.InvokeAsync(() =>
@@ -503,6 +541,7 @@ namespace AnotherGamepadPlus.Views
                     CurrentScreenLabel.Text = screen.DeviceName;
                 });
             };
+            CurrentScreenLabel.Text = _screenService.CurrentScreen.DeviceName;
         }
 
         private void MousePositionTimer_Tick(object sender, EventArgs e)
